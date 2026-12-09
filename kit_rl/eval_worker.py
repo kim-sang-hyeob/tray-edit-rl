@@ -12,7 +12,7 @@ import argparse
 import os
 import sys
 import time
-import traceback
+import subprocess
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -30,8 +30,10 @@ def enqueue(pairs):
 
 
 def work():
+    # Each job runs evaluate_rl.py in a fresh process: loading the pipeline a second time inside
+    # one process fails on this server ("CUDA driver error: invalid argument" or a
+    # CUDACachingAllocator assert), so the worker itself never touches CUDA.
     sys.path.insert(0, str(HERE))
-    import torch
     import evaluate_rl as R
     gpu = os.environ.get("CUDA_VISIBLE_DEVICES", "?")
     for sub in ("doing", "done", "failed"):
@@ -62,14 +64,16 @@ def work():
         mine, arm, shard = claimed
         tic = time.time()
         print(f"start {arm} shard {shard} on gpu {gpu}", flush=True)
-        try:
-            R.E.run(arm, shard)
+        for attempt in (1, 2):
+            code = subprocess.run([sys.executable, "-u", str(HERE / "evaluate_rl.py"), arm, str(shard)]).returncode
+            if code == 0:
+                break
+            print(f"attempt {attempt} for {arm} shard {shard} exited with {code}", flush=True)
+        if code == 0:
             mine.rename(Q / "done" / mine.name)
             print(f"done {arm} shard {shard} in {time.time() - tic:.0f}s", flush=True)
-        except Exception:
-            traceback.print_exc()
+        else:
             mine.rename(Q / "failed" / mine.name)
-        torch.cuda.empty_cache()
 
 
 if __name__ == "__main__":
