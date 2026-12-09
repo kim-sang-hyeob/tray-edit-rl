@@ -364,7 +364,7 @@ s.addText("비교한 RL 방법 3가지", { placeholder: "title" });
   para(s, x + 0.3, 2.65, 3.2, 2.1, d, 16, C.text1);
 });
 card(s, 0.6, 5.25, 12.1, 1.45, C.background1);
-para(s, 0.6, 5.3, 12.1, 1.3, "세 방법 모두 같은 시도(rollout)를 쓰고 업데이트 규칙만 다르다 — Flow-GRPO 논문이 여러 업데이트 규칙을 비교한 방식과 같다. Flow-GRPO 자체는 단계별 확률을 위한 SDE 샘플링이 필요해 마감 안에 돌리기 어려워 제외했다. 수식은 부록.", 15, C.text2);
+para(s, 0.6, 5.3, 12.1, 1.3, "세 방법 모두 같은 시도(rollout)를 쓰고 업데이트 규칙만 다르다 — Flow-GRPO 논문이 여러 업데이트 규칙을 비교한 방식과 같다. Flow-GRPO 자체는 단계별 확률을 위한 SDE 샘플링이 필요해 마감 안에 돌리기 어려워 제외했다. 수식은 GitHub README 6절.", 15, C.text2);
 
 // ================================================================== 10. experiments
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "방법" });
@@ -607,75 +607,16 @@ s.addText("논의와 개선 방향", { placeholder: "title" });
     ["방법 비교: DPO 가 가장 좋았다", card1],
     ["두 번째 편집이 병목이다", card2],
     ["학습 중 점수 ≠ 저장된 모델의 점수", `NFT · 부분 점수의 학습 중 첫 편집 정확 24% 는 학습 전체 구간의 평균이었다. 저장된 모델은 마침 그림이 어긋나는 구간 (그 직후 시도 모양 OK 14/64) 에 있어 96개 트레이에서 ${k("nft_shaped_s31@024", "first_strict")}/96 → 모델은 따로 떼어 둔 트레이로 골라야 한다.`],
-    ["다음에 해 볼 것", "자기 첫 이미지에서 시작하는 두 번째 편집 전용 학습 · 더 큰 group · 여러 seed · 학습 중 held-out 으로 checkpoint 선택 · Flow-GRPO 와 직접 비교."],
+    ["한계와 다음에 해 볼 것", "GPU 가 많이 들어 오래 돌리지 못한 것이 아쉽다 — run 하나에 GPU 1장으로 1시간 반 넘게, 평가도 모델마다 수십 분. 다음: 더 긴 학습 · 여러 seed · 더 큰 group · 두 번째 편집 전용 학습 · Flow-GRPO 비교."],
   ];
 })()).forEach(([h, t], i) => {
-  const y = 1.4 + i * 1.38;
-  card(s, 0.6, y, 12.1, 1.26);
+  const y = 1.35 + i * 1.33;
+  card(s, 0.6, y, 12.1, 1.22);
   dot(s, 0.85, y + 0.36, 0.5, [C.accent1, C.accent2, C.accent4, C.accent3][i]);
   heading(s, 1.6, y + 0.08, 10.9, h, C.text1, 17);
-  para(s, 1.6, y + 0.5, 10.9, 0.72, t, 13);
+  para(s, 1.6, y + 0.48, 10.9, 0.72, t, 13);
 });
-
-// ================================================================== 16. closing
-s = pres.addSlide({ masterName: "DARK", sectionTitle: "논의" });
-s.addText("코드 · 모델 · 재현", { placeholder: "title" });
-s.addText([
-  { text: `GitHub  ${cfg.github}`, options: { breakLine: true, ...(cfg.github.startsWith("http") ? { hyperlink: { url: cfg.github } } : {}) } },
-  { text: `학습된 LoRA  ${cfg.model_url}` },
-], { placeholder: "subtitle" });
-s.addText([
-  { text: "실행: kit_rl/run.sh nft --reward shaped --seed 31", options: { breakLine: true } },
-  { text: "생성형 AI 사용 고지: 코드 작성 · 실험 보조 · 문서 초안에 Anthropic Claude (Claude Code) 를 사용했다. 모든 코드는 서버에서 실행해 확인했고, 채점 코드는 이전 공식 결과를 재현하는지 검증했다.", options: { fontSize: 13 } },
-], { placeholder: "info" });
-tray(s, 9.2, 2.1, 3.3, ["B", "B", "R", "B", "B", "R"]);
-s.addText("줄마다 하나씩 — 어느 주문이 와도 성공", { x: 9.0, y: 4.6, w: 3.7, h: 0.4, fontSize: 12, color: C.background2, align: "center", margin: 0, isTextBox: true, objectName: nm("caption") });
-
-// ================================================================== appendix
-pres.addSection({ title: "부록" });
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "부록" });
-s.addText("부록 A. 세 방법의 손실 함수", { placeholder: "title" });
-[
-  ["DiffusionNFT", C.accent1, "v± = v_old ± β·(v_θ − v_old)\nL = ρ·||x(v+) − x||^2\n     + (1−ρ)·||x(v−) − x||^2\nρ = 1/2 + 1/2·clip(A / C, −1, 1)"],
-  ["AWR", C.accent5, "w_i = exp(A_i / τ) / mean_j exp(A_j / τ)\nL = w_i · ||v_θ(z, t) − (ε − x)||^2"],
-  ["Online DPO", C.accent3, "쌍 (1등, 꼴찌), (2등, 끝에서 2등) …\nΔ = [e_θ(w) − e_ref(w)] − [e_θ(l) − e_ref(l)]\nL = softplus(β · Δ)"],
-].forEach(([h, col, f], i) => {
-  const x = 0.6 + i * 4.1;
-  card(s, x, 1.5, 3.8, 3.6);
-  dot(s, x + 0.3, 1.72, 0.42, col);
-  heading(s, x + 0.85, 1.7, 2.8, h, C.text1, 17);
-  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: x + 0.3, y: 2.4, w: 3.2, h: 2.4, fill: { color: C.background1 }, line: { color: HEX.border, width: 0.75 }, rectRadius: 0.08, objectName: nm("formulaBox") });
-  para(s, x + 0.42, 2.5, 2.96, 2.2, f, 13, C.text1, { valign: "middle" });
-});
-body(s, 0.6, 5.4, 12.1, 1.4, ["공통: z = (1−t)·x + t·ε (x = ODE 로 만든 깨끗한 latent, t 무작위), advantage A_i = (r_i − 평균) / (표준편차 + 1e-4)", "ref = 시작 LoRA (고정), old = rollout 용 LoRA (EMA 로 학습 LoRA 를 따라감)"], 13);
-
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "부록" });
-s.addText("부록 B. 하이퍼파라미터와 보상 식", { placeholder: "title" });
-table(s, [
-  ["항목", "값"],
-  ["group (트레이당 시도)", "8 에피소드"],
-  ["round", "트레이 1개 × 8번 시도 (24 round = 학습 트레이 한 바퀴)"],
-  ["update / round", "2 minibatch"],
-  ["optimizer", "AdamW, lr 2e-4 (AWR 은 5e-5 도), wd 1e-4, grad clip 1.0"],
-  ["NFT", "β 1.0, C 5.0, KL 1e-4"],
-  ["DPO", "β 1000, 쌍마다 같은 t · noise"],
-  ["샘플러 (학습)", "512×512, 16 step ODE, CFG 4"],
-  ["LoRA", "r 8, α 8, attention · MLP projection, 5.9M"],
-], { x: 0.6, y: 1.5, w: 6.8, colW: [2.3, 4.5], fontSize: 13, rowH: 0.5 });
-card(s, 7.7, 1.5, 5.0, 4.5);
-heading(s, 7.95, 1.62, 4.5, "부분 점수 보상의 식", C.accent1, 16);
-para(s, 7.95, 2.15, 4.5, 3.7, "부분 점수 = 성공 보상 + 0.5 × dense\n\ndense = 0.5 × 개수 근접도\n  + 0.25 × 개수 근접도 × 빨강이 남은 줄 비율\n  + 0.25 × [두 번째 편집이 규칙을 지킴]\n\n개수 근접도 = max(0, 1 − |맞게 바꾼 수 − k| / k)\n(금지된 변경이 있거나 모양이 깨지면 0)", 14, C.text1);
-
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "부록" });
-s.addText("부록 C. 생성 모델 + RL 계열과 이번 선택", { placeholder: "title" });
-table(s, [
-  ["계열", "핵심", "샘플링", "이번 실험"],
-  ["Flow-GRPO (세미나)", "그룹 평균 대비 advantage + 단계별 확률비 (PPO-clip)", "SDE 필요", "제외 (시간)"],
-  ["DiffusionNFT", "좋은/나쁜 방향을 대비해 학습 (확률 계산 없음)", "ODE 로 충분", "비교"],
-  ["Reward-weighted (AWR)", "advantage 가중 flow matching", "ODE 로 충분", "비교"],
-  ["Diffusion-DPO", "보상 순위 쌍의 선호 학습", "ODE 로 충분", "비교"],
-], { x: 0.6, y: 1.5, w: 12.1, colW: [2.8, 5.3, 2.0, 2.0], fontSize: 15, rowH: 0.65 });
-para(s, 0.6, 5.1, 12.1, 1.4, "Flow-GRPO 논문은 같은 그룹 샘플에서 업데이트 규칙만 바꿔 Flow-DPO 등과 비교했고, group 24 에서 안정적 (12 · 6 에서는 불안정) 이었다. 이번 실험의 group 8 은 그보다 작다.", 15);
+para(s, 0.6, 6.68, 12.1, 0.3, "생성형 AI 사용 고지: 코드 작성 · 실험 보조 · 문서 초안에 Anthropic Claude (Claude Code) 를 사용했다. 코드는 서버에서 실행해 확인했다. 코드 · 재현 방법: GitHub README.", 10.5, C.text2);
 
 // ------------------------------------------------------------------ write
 (async () => {
