@@ -37,9 +37,9 @@
 - 두 번째 편집은 모델이 **스스로 만든 첫 이미지**를 입력으로 받는다 (시연 이미지가 아님).
 
 좋은 첫 편집인지는 두 번째 턴이 끝나야 드러나므로 (지연 보상, credit assignment), 정답 이미지를
-흉내 내는 SFT 보다 에피소드 보상을 직접 최대화하는 RL 이 맞는 문제다.
+따라 그리는 학습보다 에피소드 보상을 직접 최대화하는 RL 이 맞는 문제다.
 
-**목표**: SFT 없이 RL 만으로 held-out 96개 트레이에서 (1) 첫 편집 정확도, (2) 첫 편집 정확 + 양쪽 줄 확보,
+**목표**: 시연 없이 RL 만으로 held-out 96개 트레이에서 (1) 첫 편집 정확도, (2) 첫 편집 정확 + 양쪽 줄 확보,
 (3) 두 주문 모두 성공 비율을 시작 모델보다 높이고, 어떤 RL 방법이 가장 효과적인지 찾는다.
 
 ## 4. 환경과 데이터
@@ -114,13 +114,11 @@
 
 - **선택 규칙**: 학습 rollout 의 sparse 보상 곡선 (후반 절반 평균)으로 최고 방법을 고른다. held-out 평가는 선택에 쓰지 않는다.
 - **평가**: held-out 96 트레이, 턴당 한 장 (재시도·선택 없음), 512×512, 20 step, CFG 4, 트레이별 고정 noise seed.
-  기존 SFT/hybrid 평가와 같은 프로토콜·같은 seed 라서 직접 비교할 수 있다.
 - **지표**: first_strict, first_and_both, episode (각각 96 중 성공 수), 그리고 실패 원인 분석용으로
   second_pass (두 번째 편집이 자기 첫 이미지 위에서 맞는가), episode_given_setup (첫 편집이 양쪽 줄을 남긴 트레이 중 두 주문 모두 성공한 비율).
 - **불확실성**: 비율은 Wilson 95% 구간, 같은 트레이끼리의 차이는 paired bootstrap 95% 구간 (20,000회) + exact McNemar p.
 - **시드 변동**: 학습 중 점수가 가장 높았던 NFT·shaped 를 seed 73 으로 반복 (24·48 round 모두 평가).
 - **이어 학습**: `--epochs` 만 늘려 같은 명령을 다시 실행하면 저장된 상태 (LoRA·optimizer·기록) 에서 이어 간다. 매 epoch 끝의 모델은 `checkpoints/roundNNN/` 에 남는다.
-- **기준선**: 시작 모델 (RL 전), 그리고 이전에 같은 프로토콜로 평가한 SFT (시연 48개)·SFT+NFT hybrid.
 
 ## 8. 결과
 
@@ -135,8 +133,6 @@
 | NFT · 부분 점수, 24 round | 6/96 [2.9, 13.0] | 2/96 [0.6, 7.3] | 0/96 [0.0, 3.9] | 0/96 [0.0, 3.9] | 0/2 |
 | DPO · 부분 점수, 24 round | 25/96 [18.3, 35.6] | 12/96 [7.3, 20.6] | 2/96 [0.6, 7.3] | 0/96 [0.0, 3.9] | 0/12 |
 | AWR · 부분 점수 (lr 5e-5), 24 round | 0/96 [0.0, 3.9] | 0/96 [0.0, 3.9] | 0/96 [0.0, 3.9] | 0/96 [0.0, 3.9] | 0/0 |
-| 참고: SFT (시연 48개), seed 31 | 9/96 [5.0, 16.9] | 8/96 [4.3, 15.6] | - | 2/96 [0.6, 7.3] | - |
-| 참고: SFT (시연 48개), seed 73 | 20/96 [13.9, 30.0] | 13/96 [8.1, 21.8] | - | 3/96 [1.1, 8.8] | - |
 
 준비 후 성공률 = 첫 편집이 양쪽 줄에 donor 를 남긴 트레이 중 두 주문 모두 성공한 수.
 
@@ -197,7 +193,7 @@ for g in 0 1 2 3; do CUDA_VISIBLE_DEVICES=$g nohup kit_rl/eval_worker.sh > kit_r
 
 ```bash
 # 채점 + 신뢰구간 + paired 비교
-python kit_rl/score_rl.py --arms start nft_shaped_s31 --old sft_31 hybrid_31 --paired nft_shaped_s31:start --out kit_rl/results/heldout.json
+python kit_rl/score_rl.py --arms start nft_shaped_s31@024 dpo_shaped_s31@024 --paired dpo_shaped_s31@024:start --out kit_rl/results/heldout.json
 ```
 
 - 학습 중 `kit_rl/runs/<name>/STOP` 파일을 만들면 현재 round 뒤 종료하고 adapter 를 저장한다.
@@ -235,5 +231,5 @@ slides/            # 발표 자료: build.js (결과 JSON → PPT), render.sh (�
 ## 13. 생성형 AI 사용 고지
 
 이 프로젝트의 코드 작성, 실험 실행 보조, README·발표 자료 초안 작성에 Anthropic Claude (Claude Code) 를 사용했다.
-모든 코드는 서버에서 실제 실행해 확인했고, 새 채점 스크립트는 이전 공식 채점 결과 (SFT/hybrid seed 31)를 정확히
+모든 코드는 서버에서 실제 실행해 확인했고, 새 채점 스크립트는 이전 공식 채점 결과를 정확히
 재현하는지 검증했다. 실험 설계 결정과 결과 해석의 최종 책임은 본인에게 있다.

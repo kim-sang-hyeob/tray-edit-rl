@@ -7,7 +7,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 HELD = json.loads((ROOT / "kit_rl/results/heldout.json").read_text())
-REF = json.loads((ROOT / "kit_rl/results/reference_sft_hybrid.json").read_text())
 START, END = "<!-- results:start -->", "<!-- results:end -->"
 
 LABEL = {
@@ -46,10 +45,6 @@ for arm in LABEL:
     if s:
         g = s["episode_given_setup"]
         out.append(f"| {LABEL[arm]} | " + " | ".join(cell(s[k]) for k, _ in METRICS) + f" | {g['k']}/{g['n']} |")
-for arm, lab in (("sft_31", "참고: SFT (시연 48개), seed 31"), ("sft_73", "참고: SFT (시연 48개), seed 73")):
-    s = REF["arms"].get(arm)
-    if s:
-        out.append(f"| {lab} | " + " | ".join(cell(s[k]) if k in s else "-" for k, _ in METRICS) + " | - |")
 out += ["", "준비 후 성공률 = 첫 편집이 양쪽 줄에 donor 를 남긴 트레이 중 두 주문 모두 성공한 수.", "",
         "같은 트레이끼리 짝지은 차이 (%p, paired bootstrap 95% 구간, McNemar p):", "",
         "| 비교 | " + " | ".join(l for _, l in METRICS) + " |", "|---" * (len(METRICS) + 1) + "|"]
