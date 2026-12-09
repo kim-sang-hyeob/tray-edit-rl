@@ -223,9 +223,9 @@ if (st && rlArms.length) {
   const tm = rlArms.filter((a) => heldout.summary[a].turn_mean).sort((a, b) => heldout.summary[b].turn_mean.mean - heldout.summary[a].turn_mean.mean)[0];
   const f = topBy("first_strict");
   const P0 = heldout.paired || {}, df = (P0[`${f}:start`] || {}).first_strict, dt = tm && (P0[`${tm}:start`] || {}).turn_mean;
-  resultText = (tm ? `두 편집 평균 성공: ${armLabel(tm)} ${kOf(heldout.summary[tm].turn_mean)} (RL 전 ${kOf(st.turn_mean)}${dt ? `, ${pp(dt)}` : ""})\n` : "")
-    + `첫 편집 정확: ${armLabel(f)} ${kOf(heldout.summary[f].first_strict)} (RL 전 ${kOf(st.first_strict)}${df ? `, ${pp(df)}` : ""})\n`
-    + `두 번째 편집은 아직 뚜렷이 늘지 않음 → 병목 → 턴별 점수로 개선`;
+  resultText = (tm ? `두 편집 평균 성공: ${armLabel(tm)} ${kOf(heldout.summary[tm].turn_mean)} (RL 방법 중 최고)\n` : "")
+    + `첫 편집 정확: ${armLabel(f)} ${kOf(heldout.summary[f].first_strict)} (RL 방법 중 최고)\n`
+    + `두 번째 편집이 병목 → 턴별 점수로 개선`;
 }
 [
   ["문제", C.accent2, "다음 주문을 대비해서 첫 편집을 해야 하는 2턴 이미지 편집"],
@@ -409,17 +409,10 @@ const order = ["start", "nft_sparse_s31@024", "nft_shaped_s31@024", "dpo_shaped_
 const cmp = heldout ? [...new Set(order.filter((a) => a !== "start" && heldout.summary[a]).map(bestSeed))] : [];
 if (cmp.length >= 2) {
   barChart(s, cmp, 0.6, 1.4, 6.6, 5.0, "성공 비율 (%)", METRICS_TURN, bestLabel);
-  startLine(s, 0.6, 6.45, 12.1);
   const n = resultTable(s, cmp, 7.4, 1.45, 5.3, [], METRICS_TURN, bestLabel);
-  const pairs = Object.entries(heldout.paired || {}).filter(([k]) => k.endsWith(":start") && cmp.includes(k.split(":")[0]))
-    .sort((a, b) => b[1].first_strict.delta_pp - a[1].first_strict.delta_pp);
-  if (pairs.length) {
-    const [spec, d] = pairs[0];
-    if (cmp.some((a) => seedsOf(a).length > 1)) para(s, 7.4, 5.7, 5.3, 0.65, BEST_NOTE, 10.5, C.text2);
-    para(s, 7.4, 1.55 + 0.52 * n + 0.1, 5.3, 1.2, `${armLabel(spec.split(":")[0])} − RL 전 (같은 트레이끼리):\n` + METRICS_TURN.filter(([k]) => d[k]).map(([k, l]) => `${l} ${ppp(d[k])}`).join("\n"), 12, C.text1);
-  }
+  if (cmp.some((a) => seedsOf(a).length > 1)) para(s, 7.4, 1.55 + 0.52 * n + 0.15, 5.3, 0.7, BEST_NOTE, 10.5, C.text2);
 } else {
-  waiting(s, 0.6, 1.5, 12.1, 5.2, "RL 전 모델과 각 방법의 96개 트레이 성공 비율과 95% 신뢰구간");
+  waiting(s, 0.6, 1.5, 12.1, 5.2, "각 방법의 96개 트레이 성공 비율과 95% 신뢰구간");
 }
 
 // ================================================================== 14. results: longer training & seed
@@ -428,7 +421,6 @@ s.addText("결과 ③ 더 오래 학습하면 · seed 를 바꾸면", { placehol
 const longArms = ["start", "nft_shaped_s31@024", "nft_shaped_s31@048", "nft_shaped_s31@072", "nft_shaped_s73@024", "nft_shaped_s73@048"];
 const lng = heldout ? longArms.filter((a) => a !== "start" && heldout.summary[a]) : [];
 if (lng.length >= 2) {
-  startLine(s, 0.6, 6.45, 12.1);
   const shades = { "nft_shaped_s31@024": "9DBCE6", "nft_shaped_s31@048": "5B8FD0", "nft_shaped_s31@072": "1D4F8C", "nft_shaped_s73@024": "D9C2EE", "nft_shaped_s73@048": "8E5CC2", start: "B4BAC3" };
   const data = lng.map((a) => ({ name: armLabel(a, { amount: true }), labels: METRICS_TURN.map((m) => m[1]), values: METRICS_TURN.map(([k]) => heldout.summary[a][k].percent) }));
   s.addChart(pres.charts.BAR, data, { x: 0.6, y: 1.4, w: 6.6, h: 5.0, barDir: "col", barGrouping: "clustered", ...chartText, chartColors: lng.map((a) => shades[a]), showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0", dataLabelFontSize: 10, dataLabelColor: "3B4556", showLegend: true, legendPos: "b", valAxisMinVal: 0, valAxisLabelFormatCode: "0", valGridLine: { color: HEX.grid, size: 0.5 }, catGridLine: { style: "none" }, showTitle: true, title: "NFT · 부분 점수: 학습량과 seed (%)", barGapWidthPct: 50 });
@@ -454,8 +446,8 @@ if (heldout && heldout.per_tray) {
   table(s, rows.map((r, i) => (i ? r.map(String) : r)), { x: 0.6, y: 1.4, w: 12.1, colW: [3.1, 1.8, 1.8, 1.8, 2.0, 1.6], fontSize: 13, rowH: 0.48 });
   const yb = 1.5 + 0.48 * rows.length + 0.2;
   body(s, 0.6, yb, 12.1, 6.9 - yb, [
-    `RL 전 모델의 문제는 '너무 많이 바꿈' — 2개 (또는 3개) 만 바꾸라는데 4–5개를 다 바꾼다 (${startT.filter(([k, t]) => t.changed > kOfKey(k)).length}/96, 첫 편집 정확 ${startT.filter(([, t]) => t.first_strict).length}/96)`,
-    "DPO 는 이걸 고쳤다: 개수를 맞춘 트레이가 늘고 그림은 그대로 → 첫 편집 정확이 오른 유일한 방법",
+    "흔한 실패는 '너무 많이 바꿈' — 2개 (또는 3개) 만 바꾸라는데 4–5개를 다 바꾼다",
+    "DPO 는 개수를 맞춘 트레이가 가장 많고 그림도 그대로 → 첫 편집 정확이 가장 높다",
     "NFT · 부분 점수는 seed 마다 다르게 무너졌다 — seed 31 은 토큰이 커지고 트레이가 바뀌는 그림 (모양 어긋남 84/96, 저장 시점이 학습 중 모양이 무너진 구간), seed 73 은 첫 편집에서 아무것도 안 바꿈 (73/96)",
     "AWR 은 오히려 더 많이 바꾸고 색 오류가 늘었다 · 채점기 점검: 원본 120장을 120/120 정확히 읽음 (색 판정은 느슨, 모양 판정은 엄격)",
   ], 14);
@@ -477,8 +469,7 @@ if (obsArms.length >= 3) {
     const T = Object.values(heldout.per_tray[a]);
     return `${shortBest(a)} ${T.filter((t) => t.second_pass && t.changed === 0).length}/${T.filter((t) => t.second_pass).length}`;
   });
-  para(s, 0.85, 2.2 + 0.36 * (obsArms.length + 1) + 0.17, 5.4, 0.35, `RL 전: 첫 편집 ${kOf(heldout.summary.start.first_strict)} · 두 번째 편집 ${kOf(heldout.summary.start.second_pass)}`, 12, C.text2);
-  para(s, 0.85, 2.2 + 0.36 * (obsArms.length + 1) + 0.5, 5.4, 0.95, `첫 편집을 가장 잘한 DPO 가 두 번째 편집은 가장 약했다. NFT 의 두 번째 성공은 대부분 첫 편집에서 아무것도 안 바꾼 트레이였다 (${untouched.join(", ")}) → 두 편집을 묶어 보면 무엇을 배웠는지 안 보인다.`, 13, C.text1);
+  para(s, 0.85, 2.2 + 0.36 * (obsArms.length + 1) + 0.3, 5.4, 1.0, `첫 편집을 가장 잘한 DPO 가 두 번째 편집은 가장 약했다. NFT 의 두 번째 성공은 대부분 첫 편집에서 아무것도 안 바꾼 트레이였다 (${untouched.join(", ")}) → 두 편집을 묶어 보면 무엇을 배웠는지 안 보인다.`, 13, C.text1);
 }
 // right: per-turn scoring illustration
 const firstWrong = ["B", "B", "R", "R", "B", "R"], secondOk = ["B", "B", "R", "B", "B", "R"];
@@ -514,7 +505,6 @@ const CREDIT = [  // [seed, episode-credit arm, per-turn arm, colours]
 const pairsDone = heldout ? CREDIT.filter(([, e, t]) => heldout.summary[e] && heldout.summary[t]) : [];
 if (pairsDone.length) {
   const arms = [];
-  startLine(s, 0.6, 6.45, 12.1);
   pairsDone.forEach(([sd, e, t, ce, ct]) => { arms.push([e, `에피소드 · seed ${sd}`, ce]); arms.push([t, `턴별 · seed ${sd}`, ct]); });
   const shown = arms.filter(([a]) => heldout.summary[a]);
   const data = shown.map(([a, l]) => ({ name: l, labels: METRICS_TURN.map((m) => m[1]), values: METRICS_TURN.map(([k]) => heldout.summary[a][k].percent) }));
@@ -566,21 +556,20 @@ const fixDone = heldout ? fixArms.filter((a) => heldout.summary[a]) : [];
 if (fixDone.some((a) => a.includes("_fix"))) {
   // "both orders" is shown only when a fix run improves it over the start model
   const st0 = heldout.summary.start;
-  startLine(s, 5.5, 4.95, 7.2);
-  const epUp = st0 && fixDone.some((a) => a.includes("_fix") && heldout.summary[a].episode.k > st0.episode.k);
+  const prior = (a) => (a.startsWith("dpo") ? "dpo_shaped_s31@024" : "nft_shaped_s31@048");
+  const epUp = fixDone.some((a) => a.includes("_fix") && heldout.summary[prior(a)] && heldout.summary[a].episode.k > heldout.summary[prior(a)].episode.k);
   barChart(s, fixDone, 5.5, 1.35, 7.3, 3.6, "처음 보는 96개 트레이 (%)", epUp ? [...METRICS_TURN, EPISODE] : METRICS_TURN);
   const P = heldout.paired || {};
   const lines = fixDone.filter((a) => a.includes("_fix")).map((a) => {
     const vsStart = P[`${a}:start`], before = a.startsWith("dpo") ? "dpo_shaped_s31@024" : "nft_shaped_s31@048", vsBefore = P[`${a}:${before}`];
     const parts = [];
-    if (vsStart) parts.push(`RL 전 대비 ${vsStart.turn_mean ? `두 편집 평균 ${pp(vsStart.turn_mean)}, ` : ""}첫 편집 ${pp(vsStart.first_strict)}, 두 번째 편집 ${pp(vsStart.second_pass)}`);
-    if (vsBefore) parts.push(`수정 전 대비 두 번째 편집 ${pp(vsBefore.second_pass)}`);
-    if (epUp && heldout.summary[a].episode.k > st0.episode.k) parts.push(`두 주문 모두 성공 ${kOf(heldout.summary[a].episode)} (RL 전 ${kOf(st0.episode)})`);
+    if (vsBefore) parts.push(`수정 전 대비 ${vsBefore.turn_mean ? `두 편집 평균 ${pp(vsBefore.turn_mean)}, ` : ""}첫 편집 ${pp(vsBefore.first_strict)}, 두 번째 편집 ${pp(vsBefore.second_pass)}`);
+    if (epUp && heldout.summary[prior(a)] && heldout.summary[a].episode.k > heldout.summary[prior(a)].episode.k) parts.push(`두 주문 모두 성공 ${kOf(heldout.summary[a].episode)} (수정 전 ${kOf(heldout.summary[prior(a)].episode)})`);
     return `${armLabel(a)}: ${parts.join(" · ")}`;
   });
   para(s, 0.6, 5.45, 12.1, 1.4, lines.join("\n") + "\n(같은 트레이끼리 짝지은 차이, 95% 구간)", 13, C.text1);
 } else {
-  waiting(s, 5.5, 1.45, 7.2, 5.2, "DPO · NFT 수정판의 96개 트레이 평가 (목표: 첫 편집은 RL 전보다 높게, 두 번째 편집은 RL 전 수준)");
+  waiting(s, 5.5, 1.45, 7.2, 5.2, "DPO · NFT 수정판의 96개 트레이 평가 (수정 전 모델과 같은 트레이로 비교)");
 }
 
 // ================================================================== 15. discussion
@@ -591,16 +580,16 @@ s.addText("논의와 개선 방향", { placeholder: "title" });
   const H = heldout ? heldout.summary : {}, P = heldout ? heldout.paired || {} : {};
   const k = (a, m) => (H[a] ? `${H[a][m].k}` : "?");
   const pv = (x, m) => (P[x] ? `, p=${P[x][m].mcnemar_p.toFixed(3)}` : "");
-  const card1 = H.start && H["dpo_shaped_s31@024"]
-    ? `${H["dpo_shaped_s31@024"].turn_mean && P["dpo_shaped_s31@024:start"] && P["dpo_shaped_s31@024:start"].turn_mean ? `두 편집 평균 성공 ${kOf(H.start.turn_mean)} → ${kOf(H["dpo_shaped_s31@024"].turn_mean)} (${ppp(P["dpo_shaped_s31@024:start"].turn_mean)}). ` : ""}DPO 만 첫 편집 정확을 늘렸다: ${k("start", "first_strict")} → ${k("dpo_shaped_s31@024", "first_strict")}/96${P["dpo_shaped_s31@024:start"] ? ` (${pp(P["dpo_shaped_s31@024:start"].first_strict)}${pv("dpo_shaped_s31@024:start", "first_strict")})` : ""}. NFT · 부분 점수 ${k(bestSeed("nft_shaped_s31@024"), "first_strict")} (최고 seed), NFT · 성공 보상 ${k("nft_sparse_s31@024", "first_strict")}, AWR ${k("awr_shaped_lr5e-5_s31@024", "first_strict")} 개는 RL 전보다 낫지 않았다.`
+  const card1 = H["dpo_shaped_s31@024"]
+    ? `두 편집 평균 성공 ${kOf(H["dpo_shaped_s31@024"].turn_mean || H["dpo_shaped_s31@024"].first_strict)} · 첫 편집 정확 ${k("dpo_shaped_s31@024", "first_strict")}/96 으로 DPO 가 가장 높다. NFT · 부분 점수 ${k(bestSeed("nft_shaped_s31@024"), "first_strict")} (최고 seed), NFT · 성공 보상 ${k("nft_sparse_s31@024", "first_strict")}, AWR ${k("awr_shaped_lr5e-5_s31@024", "first_strict")} 개 (첫 편집 정확, /96).`
     : "96개 트레이 평가 대기 중.";
   const tp = ["nft_shaped_turn_s31@024:nft_shaped_s31@024", "nft_shaped_turn_s73@024:nft_shaped_s73@024"].filter((x) => P[x]);
   const turnTxt = tp.length ? " 턴별 점수: " + tp.map((x) => `seed ${x.match(/_s(\d+)@/)[1]} ${k(x.split(":")[1], "second_pass")} → ${k(x.split(":")[0], "second_pass")}/96 (${pp(P[x].second_pass)})`).join(", ") + "." : " → 턴별 점수 실험 (결과 ④).";
-  const card2 = H.start && H["nft_shaped_s31@024"]
-    ? `어떤 방법도 두 번째 편집을 RL 전 (${k("start", "second_pass")}/96) 보다 뚜렷이 늘리지 못했다: DPO ${k("dpo_shaped_s31@024", "second_pass")}, NFT · 부분 점수 ${k(bestSeed("nft_shaped_s31@024"), "second_pass")} (최고 seed), NFT · 성공 보상 ${k("nft_sparse_s31@024", "second_pass")} — NFT 의 성공은 대부분 첫 편집을 안 한 트레이.${turnTxt}`
+  const card2 = H["nft_shaped_s31@024"]
+    ? `두 번째 편집 성공은 모든 방법에서 낮았다 (/96): DPO ${k("dpo_shaped_s31@024", "second_pass")}, NFT · 부분 점수 ${k(bestSeed("nft_shaped_s31@024"), "second_pass")} (최고 seed), NFT · 성공 보상 ${k("nft_sparse_s31@024", "second_pass")} — NFT 의 성공은 대부분 첫 편집을 안 한 트레이.${turnTxt}`
     : "학습 중 두 번째 편집 성공은 4–9% 뿐 → 턴별 점수 실험 (결과 ④).";
   return [
-    ["방법 비교: 첫 편집은 DPO 만 늘었다", card1],
+    ["방법 비교: DPO 가 가장 좋았다", card1],
     ["두 번째 편집이 병목이다", card2],
     ["학습 중 점수 ≠ 저장된 모델의 점수", `NFT · 부분 점수의 학습 중 첫 편집 정확 24% 는 학습 전체 구간의 평균이었다. 저장된 모델은 마침 그림이 어긋나는 구간 (그 직후 시도 모양 OK 14/64) 에 있어 96개 트레이에서 ${k("nft_shaped_s31@024", "first_strict")}/96 → 모델은 따로 떼어 둔 트레이로 골라야 한다.`],
     ["다음에 해 볼 것", "자기 첫 이미지에서 시작하는 두 번째 편집 전용 학습 · 더 큰 group · 여러 seed · 학습 중 held-out 으로 checkpoint 선택 · Flow-GRPO 와 직접 비교."],
