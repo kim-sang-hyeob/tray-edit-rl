@@ -1,0 +1,109 @@
+{
+ "source": "twoturn/results/summary.json (2026-12-09, frozen protocol, 96 held-out trays)",
+ "arms": {
+  "sft_31": {
+   "first_strict": {
+    "k": 9,
+    "n": 96,
+    "wilson95": [
+     5.01,
+     16.87
+    ]
+   },
+   "first_and_both": {
+    "k": 8,
+    "n": 96,
+    "wilson95": [
+     4.28,
+     15.59
+    ]
+   },
+   "episode": {
+    "k": 2,
+    "n": 96,
+    "wilson95": [
+     0.57,
+     7.28
+    ]
+   }
+  },
+  "sft_73": {
+   "first_strict": {
+    "k": 20,
+    "n": 96,
+    "wilson95": [
+     13.91,
+     30.0
+    ]
+   },
+   "first_and_both": {
+    "k": 13,
+    "n": 96,
+    "wilson95": [
+     8.09,
+     21.8
+    ]
+   },
+   "episode": {
+    "k": 3,
+    "n": 96,
+    "wilson95": [
+     1.07,
+     8.79
+    ]
+   }
+  },
+  "hybrid_31": {
+   "first_strict": {
+    "k": 22,
+    "n": 96,
+    "wilson95": [
+     15.65,
+     32.27
+    ]
+   },
+   "first_and_both": {
+    "k": 12,
+    "n": 96,
+    "wilson95": [
+     7.3,
+     20.59
+    ]
+   },
+   "episode": {
+    "k": 3,
+    "n": 96,
+    "wilson95": [
+     1.07,
+     8.79
+    ]
+   }
+  },
+  "hybrid_73": {
+   "first_strict": {
+    "k": 10,
+    "n": 96,
+    "wilson95": [
+     5.76,
+     18.12
+    ]
+   },
+   "first_and_both": {
+    "k": 4,
+    "n": 96,
+    "wilson95": [
+     1.63,
+     10.23
+    ]
+   },
+   "episode": {
+    "k": 2,
+    "n": 96,
+    "wilson95": [
+     0.57,
+     7.28
+    ]
+   }
+  }
+ }
+}

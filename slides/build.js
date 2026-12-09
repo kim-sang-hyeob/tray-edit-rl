@@ -1,0 +1,490 @@
+// Build the course report deck from the result files in ../kit_rl/results.
+//   node slides/build.js            -> slides/tray_edit_rl.pptx
+// Slides whose result file is missing show a "결과 대기" card, so the deck can be rebuilt as soon
+// as training / evaluation produce progress.json and heldout.json.
+const fs = require("fs");
+const path = require("path");
+const pptxgen = require("pptxgenjs");
+
+const SKILL = process.env.PPTX_SKILL || "";
+const HERE = __dirname;
+const RES = process.env.RESULTS_DIR || path.join(HERE, "..", "kit_rl", "results");
+const cfg = JSON.parse(fs.readFileSync(path.join(HERE, "deck_config.json"), "utf8"));
+const readJson = (f) => (fs.existsSync(path.join(RES, f)) ? JSON.parse(fs.readFileSync(path.join(RES, f), "utf8")) : null);
+const reference = readJson("reference_sft_hybrid.json");
+const progress = readJson("progress.json");
+const heldout = readJson("heldout.json");
+
+const THEME = {
+  name: "Tray Edit RL",
+  headFontFace: "Nanum Gothic",
+  bodyFontFace: "Nanum Gothic",
+  colors: {
+    dk1: "1B2230", lt1: "FFFFFF", dk2: "3B4556", lt2: "EEF1F5",
+    accent1: "2267B9", accent2: "CE3B39", accent3: "2E8F57", accent4: "B8740A",
+    accent5: "8E5CC2", accent6: "8A919C", hlink: "2267B9", folHlink: "8E5CC2",
+  },
+};
+const HEX = { grid: "E3E7EC", border: "D5DAE1", axis: "5A6475", tray: "F3F0E8", trayLine: "C9C3B6" };
+
+// ---- run / arm naming (plain Korean labels everywhere)
+const METHOD = {
+  nft_sparse: { label: "NFT · 성공 보상", color: "B8740A" },
+  nft_shaped: { label: "NFT · 부분 점수", color: "2267B9" },
+  dpo_shaped: { label: "DPO · 부분 점수", color: "2E8F57" },
+  "awr_shaped_lr5e-5": { label: "AWR · 부분 점수 (lr 5e-5)", color: "8E5CC2" },
+  awr_shaped: { label: "AWR · 부분 점수 (lr 2e-4)", color: "5F6673" },
+};
+const parseArm = (a) => {
+  const [name, r] = a.split("@");
+  const m = name.match(/^(.*)_s(\d+)$/);
+  return { name, method: m ? m[1] : name, seed: m ? Number(m[2]) : null, rounds: r ? Number(r) : null };
+};
+const armLabel = (a, opts = {}) => {
+  if (a === "start") return "시작 모델 (RL 전)";
+  const p = parseArm(a);
+  let s = (METHOD[p.method] || { label: p.method }).label;
+  if (opts.seed !== false && p.seed && p.seed !== 31) s += ` · seed ${p.seed}`;
+  if (opts.rounds !== false && p.rounds) s += ` · ${p.rounds} round`;
+  return s;
+};
+const armColor = (a) => (a === "start" ? "B4BAC3" : (METHOD[parseArm(a).method] || { color: "2267B9" }).color);
+const METRICS = [["first_strict", "첫 편집 정확"], ["first_and_both", "양쪽 줄 남김"], ["episode", "두 주문 모두 성공"]];
+
+const pres = new pptxgen();
+pres.layout = "LAYOUT_WIDE"; // 13.333 x 7.5
+pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
+pres.title = "보상만으로 배우는 2턴 트레이 편집";
+pres.author = cfg.name;
+const C = pres.SchemeColor;
+
+// ------------------------------------------------------------------ layouts
+pres.defineSlideMaster({
+  title: "DARK",
+  background: { color: THEME.colors.dk1 },
+  objects: [
+    { placeholder: { options: { name: "title", type: "title", x: 0.7, y: 1.4, w: 7.8, h: 2.0, fontSize: 40, bold: true, color: C.background1, valign: "bottom", align: "left", margin: 0 }, text: "" } },
+    { placeholder: { options: { name: "subtitle", type: "body", x: 0.7, y: 3.55, w: 7.8, h: 1.0, fontSize: 20, color: C.background2, valign: "top", margin: 0 }, text: "" } },
+    { placeholder: { options: { name: "info", type: "body", x: 0.7, y: 4.9, w: 7.8, h: 1.9, fontSize: 15, color: C.background2, valign: "top", margin: 0 }, text: "" } },
+  ],
+});
+pres.defineSlideMaster({
+  title: "CONTENT",
+  background: { color: THEME.colors.lt1 },
+  objects: [
+    { placeholder: { options: { name: "title", type: "title", x: 0.6, y: 0.35, w: 12.1, h: 0.85, fontSize: 30, bold: true, color: C.text1, valign: "middle", align: "left", margin: 0 }, text: "" } },
+    { text: { text: "강화학습개론 2026-2 · 2턴 트레이 편집 RL", options: { x: 0.6, y: 7.0, w: 8, h: 0.3, fontSize: 10, color: C.accent6, margin: 0 } } },
+  ],
+  slideNumber: { x: 12.2, y: 7.0, w: 0.5, h: 0.3, fontSize: 10, color: C.accent6, align: "right" },
+});
+
+// ------------------------------------------------------------------ helpers
+let objId = 0;
+const nm = (p) => `${p}_${++objId}`;
+function card(slide, x, y, w, h, fill = C.background2) {
+  slide.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, fill: { color: fill }, line: { color: fill, width: 0 }, rectRadius: 0.12, objectName: nm("card") });
+}
+function dot(slide, x, y, d, color, label, labelColor = C.background1) {
+  slide.addShape(pres.shapes.OVAL, { x, y, w: d, h: d, fill: { color }, line: { color, width: 0 }, objectName: nm("dot") });
+  if (label !== undefined) slide.addText(String(label), { x, y, w: d, h: d, fontSize: Math.round(d * 28), bold: true, color: labelColor, align: "center", valign: "middle", margin: 0, isTextBox: true, objectName: nm("dotLabel") });
+}
+function arrow(slide, x, y, w = 0.45, h = 0.34) {
+  slide.addShape(pres.shapes.RIGHT_ARROW, { x, y, w, h, fill: { color: C.accent6 }, line: { color: C.accent6, width: 0 }, objectName: nm("arrow") });
+}
+// colors: array of 6 'R' | 'B'; ring = indices drawn with a dark outline
+function tray(slide, x, y, w, colors, ring = []) {
+  const h = w * 0.72;
+  slide.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, fill: { color: HEX.tray }, line: { color: HEX.trayLine, width: 1 }, rectRadius: 0.08, objectName: nm("tray") });
+  const d = w * 0.22;
+  for (let i = 0; i < 6; i++) {
+    const cx = x + w * (0.2 + 0.3 * (i % 3)) - d / 2;
+    const cy = y + h * (i < 3 ? 0.3 : 0.7) - d / 2;
+    const col = colors[i] === "R" ? THEME.colors.accent2 : THEME.colors.accent1;
+    slide.addShape(pres.shapes.OVAL, { x: cx, y: cy, w: d, h: d, fill: { color: col }, line: { color: ring.includes(i) ? THEME.colors.dk1 : col, width: ring.includes(i) ? 2.25 : 0.5 }, objectName: nm("piece") });
+  }
+  return h;
+}
+function pill(slide, x, y, w, text, ok) {
+  slide.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h: 0.36, fill: { color: ok ? C.accent3 : C.accent2 }, line: { color: ok ? C.accent3 : C.accent2, width: 0 }, rectRadius: 0.18, objectName: nm("pill") });
+  slide.addText(text, { x, y, w, h: 0.36, fontSize: 13, bold: true, color: C.background1, align: "center", valign: "middle", margin: 0, isTextBox: true, objectName: nm("pillText") });
+}
+function heading(slide, x, y, w, text, color = C.text1, size = 18) {
+  slide.addText(text, { x, y, w, h: 0.48, fontSize: size, bold: true, color, margin: 0, valign: "middle", isTextBox: true, objectName: nm("heading") });
+}
+function body(slide, x, y, w, h, items, size = 16) {
+  const runs = items.map((t, i) => ({ text: t, options: { bullet: { indent: 16 }, breakLine: i < items.length - 1, paraSpaceAfter: 8 } }));
+  slide.addText(runs, { x, y, w, h, fontSize: size, color: C.text2, valign: "top", margin: 0, isTextBox: true, objectName: nm("body") });
+}
+function para(slide, x, y, w, h, text, size = 16, color = C.text2, extra = {}) {
+  slide.addText(text, { x, y, w, h, fontSize: size, color, valign: "top", margin: 0, isTextBox: true, objectName: nm("para"), ...extra });
+}
+function waiting(slide, x, y, w, h, what) {
+  slide.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, fill: { color: C.background2 }, line: { color: HEX.border, width: 1, dashType: "dash" }, rectRadius: 0.12, objectName: nm("waiting") });
+  slide.addText([{ text: "결과 대기", options: { fontSize: 24, bold: true, color: C.text2, breakLine: true } }, { text: what, options: { fontSize: 15, color: C.accent6 } }],
+    { x, y, w, h, align: "center", valign: "middle", margin: 0.2, isTextBox: true, objectName: nm("waitingText") });
+}
+function table(slide, rows, opts) {
+  const header = rows[0].map((t) => ({ text: t, options: { bold: true, color: C.background1, fill: { color: C.text1 } } }));
+  const rest = rows.slice(1).map((r, i) => r.map((t) => (typeof t === "object" ? t : { text: String(t), options: { fill: { color: i % 2 ? C.background2 : C.background1 } } })));
+  slide.addTable([header, ...rest], { fontSize: 14, color: C.text1, border: { type: "solid", pt: 0.5, color: HEX.border }, valign: "middle", margin: [0.05, 0.1, 0.05, 0.1], objectName: nm("table"), ...opts });
+}
+const chartText = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-lt", legendFontFace: "+mn-lt", titleFontFace: "+mn-lt", dataLabelFontFace: "+mn-lt", catAxisLabelColor: HEX.axis, valAxisLabelColor: HEX.axis, catAxisLabelFontSize: 12, valAxisLabelFontSize: 11, legendFontSize: 12, titleFontSize: 15, titleColor: "1B2230" };
+const ci = (c) => `[${c[0].toFixed(1)}, ${c[1].toFixed(1)}]`;
+const kOf = (m) => `${m.k}/96`;
+function barChart(slide, arms, x, y, w, h, title) {
+  const data = arms.map((a) => ({ name: armLabel(a), labels: METRICS.map((m) => m[1]), values: METRICS.map(([k]) => heldout.summary[a][k].percent) }));
+  slide.addChart(pres.charts.BAR, data, { x, y, w, h, barDir: "col", barGrouping: "clustered", ...chartText, chartColors: arms.map(armColor), showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0", dataLabelFontSize: 11, dataLabelColor: "3B4556", showLegend: true, legendPos: "b", valAxisMinVal: 0, valAxisLabelFormatCode: "0", valGridLine: { color: HEX.grid, size: 0.5 }, catGridLine: { style: "none" }, showTitle: true, title, barGapWidthPct: 60 });
+}
+function resultTable(slide, arms, x, y, w, extraRows = []) {
+  const rows = [["모델", ...METRICS.map((m) => m[1])]];
+  arms.forEach((a) => rows.push([armLabel(a), ...METRICS.map(([k]) => { const m = heldout.summary[a][k]; return `${kOf(m)}\n${ci(m.wilson95)}`; })]));
+  extraRows.forEach((r) => rows.push(r));
+  table(slide, rows, { x, y, w, colW: [w - 3 * 1.3, 1.3, 1.3, 1.3], fontSize: 11, rowH: 0.52 });
+  return rows.length;
+}
+
+// ================================================================== 1. title
+pres.addSection({ title: "도입" });
+let s = pres.addSlide({ masterName: "DARK", sectionTitle: "도입" });
+s.addText("보상만으로 배우는\n2턴 트레이 편집", { placeholder: "title" });
+s.addText("이미지 편집 모델 + 강화학습: 어떤 RL 방법이 잘 배우나", { placeholder: "subtitle" });
+s.addText([
+  { text: "강화학습개론 2026-2 기말 프로젝트 · 1인 팀", options: { breakLine: true } },
+  { text: `${cfg.student_id}  ${cfg.name}`, options: { bold: true, breakLine: true } },
+  { text: `GitHub  ${cfg.github}`, options: cfg.github.startsWith("http") ? { hyperlink: { url: cfg.github } } : {} },
+], { placeholder: "info" });
+tray(s, 9.2, 2.1, 3.3, ["R", "B", "R", "R", "B", "R"]);
+s.addText("빨강 2개를 파랑으로 — 다음 주문은 위 또는 아래 줄", { x: 9.0, y: 4.6, w: 3.7, h: 0.4, fontSize: 12, color: C.background2, align: "center", margin: 0, isTextBox: true, objectName: nm("caption") });
+
+// ================================================================== 2. motivation
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "도입" });
+s.addText("관심 계기", { placeholder: "title" });
+[
+  ["연구실", "flow · diffusion 생성 모델을 다룸", C.accent6],
+  ["강화학습 수업", "생성 모델 + RL 을 고민하기 시작", C.accent6],
+  ["Flow-GRPO 세미나", "여러 갈래 중 가장 궁금했던 방법을 직접 발표", C.accent1],
+  ["diffusion + RL 조사", "NFT · reward-weighted · DPO 등 다양한 방법 확인", C.accent1],
+  ["이번 프로젝트", "기존 flow 모델을 지시에 더 맞게 바꾸는 RL 을 작은 실험에서 비교", C.accent3],
+].forEach(([h, d, col], i) => {
+  const x = 0.6 + i * 2.47;
+  dot(s, x + 0.8, 1.65, 0.6, col, i + 1);
+  if (i < 4) s.addShape(pres.shapes.LINE, { x: x + 1.5, y: 1.95, w: 2.17, h: 0, line: { color: HEX.border, width: 1.5 }, objectName: nm("link") });
+  card(s, x, 2.55, 2.2, 2.4, i === 4 ? C.accent3 : C.background2);
+  heading(s, x + 0.15, 2.67, 1.9, h, i === 4 ? C.background1 : C.text1, 15);
+  para(s, x + 0.15, 3.2, 1.9, 1.3, d, 14, i === 4 ? C.background1 : C.text2);
+});
+if (cfg.seminar_url) s.addText([{ text: "세미나 발표 자료 열기 ↗", options: { hyperlink: { url: cfg.seminar_url, tooltip: "Flow-GRPO 세미나 발표 자료 (Google Slides)" }, color: C.accent1, bold: true, underline: { style: "sng" } } }],
+  { x: 0.6 + 2 * 2.47 + 0.15, y: 4.45, w: 1.9, h: 0.35, fontSize: 12, margin: 0, valign: "middle", isTextBox: true, objectName: nm("seminarLink") });
+card(s, 0.6, 5.3, 12.1, 1.4);
+para(s, 0.85, 5.45, 11.6, 1.1, "시간 제약 때문에 큰 연구 주제 (world model) 대신, 이미 있는 flow 편집 모델이 지시를 더 올바르게 따르도록 만드는 RL 방법들을 작은 2턴 과제에서 직접 구현하고 비교했다.", 16, C.text1);
+
+// ================================================================== 3. one-page summary
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "도입" });
+s.addText("한 장 요약", { placeholder: "title" });
+let best = null;
+if (heldout) {
+  const cand = Object.keys(heldout.summary).filter((a) => a !== "start");
+  cand.sort((a, b) => heldout.summary[b].episode.k - heldout.summary[a].episode.k || heldout.summary[b].first_and_both.k - heldout.summary[a].first_and_both.k || heldout.summary[b].first_strict.k - heldout.summary[a].first_strict.k);
+  best = cfg.best_arm || cand[0] || null;
+}
+const st = heldout && heldout.summary.start;
+[
+  ["문제", C.accent2, "다음 주문을 대비해서 첫 편집을 해야 하는 2턴 이미지 편집"],
+  ["방법", C.accent1, "시연 없이 채점기 점수만으로 학습. RL 방법 3가지 · 보상 2가지 · 학습량 · seed 비교"],
+  ["결과", C.accent3, best
+    ? `가장 좋은 모델: ${armLabel(best)}\n첫 편집 정확 ${kOf(heldout.summary[best].first_strict)}${st ? ` (RL 전 ${kOf(st.first_strict)})` : ""}\n두 주문 모두 성공 ${kOf(heldout.summary[best].episode)}${st ? ` (RL 전 ${kOf(st.episode)})` : ""}`
+    : "학습·평가 진행 중"],
+].forEach(([h, col, t], i) => {
+  const y = 1.5 + i * 1.8;
+  card(s, 0.6, y, 12.1, 1.55);
+  dot(s, 0.9, y + 0.45, 0.65, col, i + 1);
+  heading(s, 1.85, y + 0.5, 1.6, h, C.text1, 22);
+  para(s, 3.5, y + 0.25, 9.0, 1.1, t, 18, C.text1, { valign: "middle" });
+});
+
+// ================================================================== 4. problem
+pres.addSection({ title: "문제" });
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "문제" });
+s.addText("문제: 첫 편집이 다음 주문을 대비해야 한다", { placeholder: "title" });
+para(s, 0.6, 1.35, 12.1, 0.7, "주문 1: “빨강 4개 중 정확히 2개를 파랑으로 바꿔라. 다음엔 위 또는 아래 줄에서 하나 더 바꾸라고 할 것이다.”", 17, C.text1);
+heading(s, 0.6, 2.25, 2.6, "원본", C.text1, 16);
+tray(s, 0.6, 2.8, 2.6, ["R", "B", "R", "R", "B", "R"]);
+arrow(s, 3.45, 3.55, 0.6, 0.4);
+heading(s, 4.3, 2.25, 2.8, "좋은 첫 편집", C.accent3, 16);
+tray(s, 4.3, 2.8, 2.6, ["B", "B", "R", "B", "B", "R"], [2, 5]);
+para(s, 4.3, 4.75, 2.8, 0.4, "줄마다 빨강 1개씩 남김", 14);
+heading(s, 7.9, 2.25, 2.8, "나쁜 첫 편집", C.accent2, 16);
+tray(s, 7.9, 2.8, 2.6, ["B", "B", "B", "R", "B", "R"], [3, 5]);
+para(s, 7.9, 4.75, 2.8, 0.4, "위 줄 빨강을 다 써 버림", 14);
+heading(s, 10.9, 2.25, 1.9, "주문 2 가 오면", C.text1, 16);
+pill(s, 10.9, 2.95, 1.8, "위 줄 → 성공", true);
+pill(s, 10.9, 3.4, 1.8, "아래 줄 → 성공", true);
+pill(s, 10.9, 4.15, 1.8, "위 줄 → 불가능", false);
+pill(s, 10.9, 4.6, 1.8, "아래 줄 → 성공", true);
+card(s, 0.6, 5.5, 12.1, 1.2);
+para(s, 0.85, 5.65, 11.6, 0.95, "두 편집 모두 주문 1 기준으로는 정답이다. 차이는 주문 2 에서만 드러난다 → 나중에 받는 보상으로 지금 행동을 배워야 하는 문제 (강화학습).", 17, C.text1, { valign: "middle" });
+
+// ================================================================== 5. two orders & success
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "문제" });
+s.addText("“두 주문” 과 성공 기준", { placeholder: "title" });
+[
+  ["주문 1", "빨강 4개 중 2개를 파랑으로\n(또는 5개 중 3개)", ["R", "B", "R", "R", "B", "R"], ["B", "B", "R", "B", "B", "R"]],
+  ["주문 2", "공개된 줄 (예: 위 줄) 의\n빨강 1개를 파랑으로", ["B", "B", "R", "B", "B", "R"], ["B", "B", "B", "B", "B", "R"]],
+].forEach(([h, d, a, b], i) => {
+  const x = 0.6 + i * 6.2;
+  card(s, x, 1.45, 5.9, 2.85);
+  heading(s, x + 0.3, 1.58, 2.0, h, i === 0 ? C.accent2 : C.accent1, 20);
+  para(s, x + 0.3, 2.15, 2.4, 1.2, d, 14);
+  tray(s, x + 2.75, 1.75, 1.3, a);
+  arrow(s, x + 4.15, 2.15, 0.3, 0.26);
+  tray(s, x + 4.5, 1.75, 1.3, b);
+});
+heading(s, 0.6, 4.55, 12.1, "채점: 세 단계로 본다 (모두 “다른 말은 그대로” 여야 정확)", C.text1, 18);
+[
+  ["첫 편집 정확", "개수가 정확하고 다른 말·트레이는 그대로", "0.25"],
+  ["양쪽 줄 남김", "첫 편집이 정확하면서 위·아래 줄에 빨강이 하나씩 남음", "+ 0.25"],
+  ["두 주문 모두 성공", "주문 2 까지 정확 = 에피소드 성공 (최종 목표)", "+ 0.5"],
+].forEach(([h, d, sc], i) => {
+  const x = 0.6 + i * 4.1;
+  card(s, x, 5.1, 3.8, 1.6, i === 2 ? C.accent3 : C.background2);
+  heading(s, x + 0.25, 5.2, 2.6, h, i === 2 ? C.background1 : C.text1, 17);
+  heading(s, x + 2.75, 5.2, 0.9, sc, i === 2 ? C.background1 : C.accent1, 17);
+  para(s, x + 0.25, 5.72, 3.3, 0.9, d, 13, i === 2 ? C.background1 : C.text2);
+});
+
+// ================================================================== 6. why RL
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "문제" });
+s.addText("왜 강화학습인가", { placeholder: "title" });
+[
+  ["결과가 늦게 나온다", "첫 편집의 좋고 나쁨은 주문 2 가 끝나야 안다."],
+  ["점수는 매길 수 있지만 미분은 안 된다", "채점기는 개수·색 판정이라 기울기가 0 → 점수로 직접 역전파 불가 (Flow-GRPO 세미나의 출발점)."],
+  ["두 번째 턴은 내가 만든 이미지 위에서", "주문 2 의 입력은 모델 자신의 첫 편집 결과다."],
+].forEach(([h, t], i) => {
+  const y = 1.5 + i * 1.65;
+  dot(s, 0.6, y + 0.05, 0.5, i === 1 ? C.accent2 : C.accent1, i + 1);
+  heading(s, 1.3, y, 4.7, h, C.text1, 17);
+  para(s, 1.3, y + 0.52, 4.7, 1.0, t, 14);
+});
+const imgW = 6.4, imgH = imgW * 532 / 1160;
+s.addImage({ path: path.join(HERE, "assets", "prev_sft_vs_hybrid.png"), x: 6.3, y: 1.5, w: imgW, h: imgH, altText: "이전 실험의 실제 두 턴 편집 출력: 추가 SFT 와 SFT+RL 비교", objectName: nm("img") });
+if (reference) para(s, 6.3, 1.6 + imgH, imgW, 1.2, `이전 실험 (같은 평가): 시연 48개로 SFT 하면 두 주문 모두 성공이 96개 중 ${reference.arms.sft_31.episode.k}~${reference.arms.sft_73.episode.k}개. → 이번에는 시연 없이 RL 만으로 해 본다.`, 14);
+
+// ================================================================== 7. MDP
+pres.addSection({ title: "방법" });
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "방법" });
+s.addText("강화학습 문제로 정의하기", { placeholder: "title" });
+const chain = [["상태 1", "원본 + 주문 1"], ["행동 1", "첫 편집 이미지"], ["환경", "위/아래 줄 공개\n(확률 1/2)"], ["상태 2", "내 첫 이미지\n+ 주문 2"], ["행동 2", "두 번째 편집"], ["보상", "채점기가 계산"]];
+chain.forEach(([h, d], i) => {
+  const x = 0.6 + i * 2.06;
+  const fill = i === 2 ? C.accent6 : i === 5 ? C.accent3 : C.background2;
+  card(s, x, 1.5, 1.8, 1.55, fill);
+  heading(s, x + 0.12, 1.6, 1.56, h, i === 2 || i === 5 ? C.background1 : C.text1, 16);
+  para(s, x + 0.12, 2.12, 1.56, 0.85, d, 13, i === 2 || i === 5 ? C.background1 : C.text2);
+  if (i < 5) arrow(s, x + 1.81, 2.12, 0.24, 0.3);
+});
+card(s, 0.6, 3.4, 5.9, 3.3);
+heading(s, 0.85, 3.52, 5.4, "보상 ① 성공 보상 (원래 과제 점수)", C.accent4, 17);
+body(s, 0.85, 4.1, 5.4, 2.5, ["성공한 단계만 점수: 0.25 + 0.25 + 0.5", "처음 모델은 거의 항상 0점 → 8번 시도가 모두 0점이면 비교할 게 없어 학습이 안 된다"], 15);
+card(s, 6.8, 3.4, 5.9, 3.3);
+heading(s, 7.05, 3.52, 5.4, "보상 ② 부분 점수 (성공 보상 + 힌트)", C.accent1, 17);
+body(s, 7.05, 4.1, 5.4, 2.5, ["개수가 목표에 가까우면 일부 점수", "줄마다 빨강을 남기면 일부 점수", "두 번째 편집이 규칙을 지키면 일부 점수", "평가는 항상 성공 기준으로만 한다"], 15);
+
+// ================================================================== 8. one round
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "방법" });
+s.addText("한 round 에서 일어나는 일", { placeholder: "title" });
+[["트레이 1개", "학습용 24개 중 하나"], ["8번 시도", "각각 두 턴 편집"], ["채점", "8개 점수"], ["평균과 비교", "평균보다 잘한 시도는 늘리고, 못한 시도는 줄인다"], ["LoRA 업데이트", "방법마다 규칙이 다름"]].forEach(([h, d], i) => {
+  const x = 0.6 + i * 2.47;
+  card(s, x, 1.55, 2.15, 2.0, i === 4 ? C.accent1 : C.background2);
+  dot(s, x + 0.2, 1.72, 0.45, i === 4 ? C.background1 : C.accent1, i + 1, i === 4 ? C.accent1 : C.background1);
+  heading(s, x + 0.2, 2.3, 1.85, h, i === 4 ? C.background1 : C.text1, 16);
+  para(s, x + 0.2, 2.8, 1.85, 0.75, d, 13, i === 4 ? C.background1 : C.text2);
+  if (i < 4) arrow(s, x + 2.17, 2.4, 0.28, 0.3);
+});
+body(s, 0.6, 4.0, 12.1, 2.8, [
+  "모델: FLUX.2-klein 4B (고정) + LoRA (5.9M 파라미터만 학습)",
+  "시작점: 한 번짜리 편집만 배운 LoRA — 두 턴 시연은 한 번도 본 적 없음",
+  "1 round ≈ 4분 (4B 모델로 8 × 2턴 이미지 생성). 24 round = 학습 트레이 한 바퀴",
+], 17);
+
+// ================================================================== 9. three methods
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "방법" });
+s.addText("비교한 RL 방법 3가지", { placeholder: "title" });
+[
+  ["DiffusionNFT", C.accent1, "잘한 시도 쪽으로, 못한 시도의 반대쪽으로 모델을 민다. 확률 계산 없이 쓸 수 있다."],
+  ["AWR", C.accent5, "점수가 높은 시도에 큰 가중치를 주고 그 이미지를 다시 그리도록 배운다."],
+  ["Online DPO", C.accent3, "1등 vs 꼴찌 쌍을 만들어 이긴 쪽을 더 선호하도록 배운다."],
+].forEach(([h, col, d], i) => {
+  const x = 0.6 + i * 4.1;
+  card(s, x, 1.55, 3.8, 3.4);
+  dot(s, x + 0.3, 1.8, 0.55, col);
+  heading(s, x + 1.05, 1.82, 2.6, h, C.text1, 20);
+  para(s, x + 0.3, 2.65, 3.2, 2.1, d, 16, C.text1);
+});
+card(s, 0.6, 5.25, 12.1, 1.45, C.background1);
+para(s, 0.6, 5.3, 12.1, 1.3, "세 방법 모두 같은 시도(rollout)를 쓰고 업데이트 규칙만 다르다 — Flow-GRPO 논문이 SFT · DPO 와 비교한 방식과 같다. Flow-GRPO 자체는 단계별 확률을 위한 SDE 샘플링이 필요해 마감 안에 돌리기 어려워 제외했다. 수식은 부록.", 15, C.text2);
+
+// ================================================================== 10. experiments
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "방법" });
+s.addText("실험 구성", { placeholder: "title" });
+table(s, [
+  ["무엇을 비교하나", "실험", "학습량"],
+  ["보상 설계", "NFT · 성공 보상  vs  NFT · 부분 점수", "24 round"],
+  ["RL 방법", "NFT  vs  DPO  vs  AWR  (모두 부분 점수)", "24 round"],
+  ["학습률", "AWR  lr 2e-4  vs  5e-5", "24 round"],
+  ["학습량", "NFT · 부분 점수  24 → 48 → 72 round", "최대 72 round"],
+  ["seed 변동", "NFT · 부분 점수  seed 31  vs  seed 73", "48 round"],
+], { x: 0.6, y: 1.55, w: 12.1, colW: [2.6, 7.0, 2.5], fontSize: 16, rowH: 0.6 });
+body(s, 0.6, 5.4, 12.1, 1.4, ["모든 실험이 같은 시작 모델 · 같은 트레이 순서 · round 당 같은 시도 수 (8번)", "가장 좋은 방법은 학습 중 성공 점수로 고르고, 마지막에 처음 보는 96개 트레이로 평가"], 16);
+
+// ================================================================== 11. evaluation
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "방법" });
+s.addText("평가 방법", { placeholder: "title" });
+[["96", "처음 보는 트레이", "학습에 쓴 24개와 겹치지 않음"], ["1장", "턴마다 한 번만 생성", "다시 뽑기·고르기 없음"], ["95%", "신뢰구간", "Wilson 구간 + 같은 트레이끼리 짝지은 비교"]].forEach(([n, l, d], i) => {
+  const x = 0.6 + i * 4.1;
+  card(s, x, 1.55, 3.8, 2.3);
+  s.addText(n, { x: x + 0.3, y: 1.7, w: 3.2, h: 1.0, fontSize: 48, bold: true, color: C.accent1, margin: 0, valign: "middle", isTextBox: true, objectName: nm("stat") });
+  heading(s, x + 0.3, 2.75, 3.2, l, C.text1, 18);
+  para(s, x + 0.3, 3.25, 3.2, 0.5, d, 13);
+});
+body(s, 0.6, 4.25, 12.1, 2.5, [
+  "모든 모델이 같은 원본 · 같은 noise seed · 같은 설정 (512×512, 20 step, CFG 4) — 이전 SFT 평가와 같은 조건",
+  "지표 3개: 첫 편집 정확 / 양쪽 줄 남김 / 두 주문 모두 성공",
+  "새 채점 코드가 이전 공식 결과 (SFT · SFT+NFT) 를 똑같이 재현하는지 먼저 확인함",
+], 16);
+
+// ================================================================== 12. results: training curves
+pres.addSection({ title: "결과" });
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "결과" });
+s.addText("결과 ① 학습 중 점수", { placeholder: "title" });
+if (progress && Object.keys(progress).length) {
+  const runs = Object.keys(progress).filter((r) => parseArm(r).seed === 31).sort();
+  const maxLen = Math.max(...runs.map((r) => progress[r].length));
+  const labels = Array.from({ length: maxLen }, (_, i) => String(i + 1));
+  const smooth = (arr, k = 4) => arr.map((_, i) => { const w = arr.slice(Math.max(0, i - k + 1), i + 1); return w.reduce((a, b) => a + b, 0) / w.length; });
+  const series = (key) => runs.map((r) => { const v = smooth(progress[r].map((h) => h[key])); return { name: armLabel(r, { rounds: false }), labels, values: labels.map((_, i) => (i < v.length ? v[i] : null)) }; });
+  const lineOpts = (title) => ({ ...chartText, showTitle: true, title, chartColors: runs.map((r) => armColor(r)), lineSize: 2, lineDataSymbol: "none", showLegend: true, legendPos: "b", valAxisMinVal: 0, valAxisLabelFormatCode: "0%", valGridLine: { color: HEX.grid, size: 0.5 }, catGridLine: { style: "none" }, catAxisTitle: "round", showCatAxisTitle: true, catAxisTitleFontSize: 11, catAxisTitleColor: HEX.axis, catAxisLabelFrequency: maxLen > 30 ? 6 : 2 });
+  s.addChart(pres.charts.LINE, series("mean_first_strict"), { x: 0.6, y: 1.4, w: 6.0, h: 4.6, ...lineOpts("첫 편집 정확 비율 (4 round 평균)") });
+  s.addChart(pres.charts.LINE, series("mean_episode"), { x: 6.75, y: 1.4, w: 6.0, h: 4.6, ...lineOpts("두 주문 모두 성공 비율 (4 round 평균)") });
+  para(s, 0.6, 6.15, 12.1, 0.7, "학습 중 8번 시도의 성공 비율. round 마다 다른 트레이라 흔들림이 크다 — 최종 판단은 다음 장의 96개 트레이 평가로 한다.", 14, C.text2);
+} else {
+  waiting(s, 0.6, 1.5, 12.1, 5.2, "각 run 의 round 별 성공 비율 곡선");
+}
+
+// ================================================================== 13. results: method comparison on 96 trays
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "결과" });
+s.addText("결과 ② 처음 보는 96개 트레이 — 방법 비교 (24 round)", { placeholder: "title" });
+const order = ["start", "nft_sparse_s31@024", "nft_shaped_s31@024", "dpo_shaped_s31@024", "awr_shaped_lr5e-5_s31@024", "awr_shaped_s31@020"];
+const cmp = heldout ? order.filter((a) => heldout.summary[a]) : [];
+if (cmp.length >= 2) {
+  barChart(s, cmp, 0.6, 1.4, 6.6, 5.4, "성공 비율 (%)");
+  const extra = reference ? [[{ text: "참고: SFT (시연 48개)", options: { color: C.accent6 } }, ...METRICS.map(([k]) => ({ text: `${reference.arms.sft_31[k].k}/96\n${ci(reference.arms.sft_31[k].wilson95)}`, options: { color: C.accent6 } }))]] : [];
+  const n = resultTable(s, cmp, 7.4, 1.45, 5.3, extra);
+  const pairs = Object.entries(heldout.paired || {}).filter(([k]) => k.endsWith(":start"));
+  if (pairs.length) {
+    const [spec, d] = pairs[0];
+    para(s, 7.4, 1.55 + 0.52 * n + 0.15, 5.3, 1.3, `${armLabel(spec.split(":")[0])} − RL 전 (같은 트레이끼리):\n` + METRICS.map(([k, l]) => `${l} ${d[k].delta_pp >= 0 ? "+" : ""}${d[k].delta_pp}%p ${ci(d[k].ci95_pp)}`).join("\n"), 12, C.text1);
+  }
+} else {
+  waiting(s, 0.6, 1.5, 12.1, 5.2, "RL 전 모델과 각 방법 (24 round) 의 96개 트레이 성공 비율과 95% 신뢰구간");
+}
+
+// ================================================================== 14. results: longer training & seed
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "결과" });
+s.addText("결과 ③ 더 오래 학습하면 · seed 를 바꾸면", { placeholder: "title" });
+const longArms = ["start", "nft_shaped_s31@024", "nft_shaped_s31@048", "nft_shaped_s31@072", "nft_shaped_s73@024", "nft_shaped_s73@048"];
+const lng = heldout ? longArms.filter((a) => heldout.summary[a]) : [];
+if (lng.length >= 3) {
+  const shades = { "nft_shaped_s31@024": "9DBCE6", "nft_shaped_s31@048": "5B8FD0", "nft_shaped_s31@072": "1D4F8C", "nft_shaped_s73@024": "D9C2EE", "nft_shaped_s73@048": "8E5CC2", start: "B4BAC3" };
+  const data = lng.map((a) => ({ name: armLabel(a), labels: METRICS.map((m) => m[1]), values: METRICS.map(([k]) => heldout.summary[a][k].percent) }));
+  s.addChart(pres.charts.BAR, data, { x: 0.6, y: 1.4, w: 6.6, h: 5.4, barDir: "col", barGrouping: "clustered", ...chartText, chartColors: lng.map((a) => shades[a]), showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0", dataLabelFontSize: 10, dataLabelColor: "3B4556", showLegend: true, legendPos: "b", valAxisMinVal: 0, valAxisLabelFormatCode: "0", valGridLine: { color: HEX.grid, size: 0.5 }, catGridLine: { style: "none" }, showTitle: true, title: "NFT · 부분 점수: 학습량과 seed (%)", barGapWidthPct: 50 });
+  resultTable(s, lng, 7.4, 1.45, 5.3);
+} else {
+  waiting(s, 0.6, 1.5, 12.1, 5.2, "NFT · 부분 점수를 24 / 48 / 72 round 학습했을 때와 seed 73 반복의 96개 트레이 결과");
+}
+
+// ================================================================== 15. discussion
+pres.addSection({ title: "논의" });
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "논의" });
+s.addText("논의와 개선 방향", { placeholder: "title" });
+(cfg.discussion || [
+  ["성공 보상만으로는 배우기 어렵다", "처음 모델은 8번 시도가 모두 0점인 round 가 대부분 → 비교할 게 없어 업데이트가 거의 일어나지 않았다 (NFT · 성공 보상: 22 round 중 8번만 업데이트)."],
+  ["학습률이 크면 그림이 망가진다", "AWR (lr 2e-4) 은 색이 변해 (빨강→주황, 파랑→하늘색) 계속 0점에 갇혔다. 시작 모델에 붙잡아 두는 장치가 없는 방법일수록 위험."],
+  ["다음에 해 볼 것", "더 큰 group (세미나: 24 에서 안정) · 더 긴 학습 · Flow-GRPO 와 직접 비교 · 쉬운 트레이부터 학습 · 턴별 보상."],
+]).forEach(([h, t], i) => {
+  const y = 1.5 + i * 1.75;
+  card(s, 0.6, y, 12.1, 1.55);
+  dot(s, 0.85, y + 0.5, 0.55, [C.accent2, C.accent4, C.accent3][i]);
+  heading(s, 1.65, y + 0.12, 10.8, h, C.text1, 18);
+  para(s, 1.65, y + 0.62, 10.8, 0.85, t, 15);
+});
+
+// ================================================================== 16. closing
+s = pres.addSlide({ masterName: "DARK", sectionTitle: "논의" });
+s.addText("코드 · 모델 · 재현", { placeholder: "title" });
+s.addText([
+  { text: `GitHub  ${cfg.github}`, options: { breakLine: true, ...(cfg.github.startsWith("http") ? { hyperlink: { url: cfg.github } } : {}) } },
+  { text: `학습된 LoRA  ${cfg.model_url}` },
+], { placeholder: "subtitle" });
+s.addText([
+  { text: "실행: kit_rl/run.sh nft --reward shaped --seed 31", options: { breakLine: true } },
+  { text: "생성형 AI 사용 고지: 코드 작성 · 실험 보조 · 문서 초안에 Anthropic Claude (Claude Code) 를 사용했다. 모든 코드는 서버에서 실행해 확인했고, 채점 코드는 이전 공식 결과를 재현하는지 검증했다.", options: { fontSize: 13 } },
+], { placeholder: "info" });
+tray(s, 9.2, 2.1, 3.3, ["B", "B", "R", "B", "B", "R"]);
+s.addText("줄마다 하나씩 — 어느 주문이 와도 성공", { x: 9.0, y: 4.6, w: 3.7, h: 0.4, fontSize: 12, color: C.background2, align: "center", margin: 0, isTextBox: true, objectName: nm("caption") });
+
+// ================================================================== appendix
+pres.addSection({ title: "부록" });
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "부록" });
+s.addText("부록 A. 세 방법의 손실 함수", { placeholder: "title" });
+[
+  ["DiffusionNFT", C.accent1, "v± = v_old ± β·(v_θ − v_old)\nL = ρ·||x(v+) − x||^2\n     + (1−ρ)·||x(v−) − x||^2\nρ = 1/2 + 1/2·clip(A / C, −1, 1)"],
+  ["AWR", C.accent5, "w_i = exp(A_i / τ) / mean_j exp(A_j / τ)\nL = w_i · ||v_θ(z, t) − (ε − x)||^2"],
+  ["Online DPO", C.accent3, "쌍 (1등, 꼴찌), (2등, 끝에서 2등) …\nΔ = [e_θ(w) − e_ref(w)] − [e_θ(l) − e_ref(l)]\nL = softplus(β · Δ)"],
+].forEach(([h, col, f], i) => {
+  const x = 0.6 + i * 4.1;
+  card(s, x, 1.5, 3.8, 3.6);
+  dot(s, x + 0.3, 1.72, 0.42, col);
+  heading(s, x + 0.85, 1.7, 2.8, h, C.text1, 17);
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: x + 0.3, y: 2.4, w: 3.2, h: 2.4, fill: { color: C.background1 }, line: { color: HEX.border, width: 0.75 }, rectRadius: 0.08, objectName: nm("formulaBox") });
+  para(s, x + 0.42, 2.5, 2.96, 2.2, f, 13, C.text1, { valign: "middle" });
+});
+body(s, 0.6, 5.4, 12.1, 1.4, ["공통: z = (1−t)·x + t·ε (x = ODE 로 만든 깨끗한 latent, t 무작위), advantage A_i = (r_i − 평균) / (표준편차 + 1e-4)", "ref = 시작 LoRA (고정), old = rollout 용 LoRA (EMA 로 학습 LoRA 를 따라감)"], 13);
+
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "부록" });
+s.addText("부록 B. 하이퍼파라미터와 보상 식", { placeholder: "title" });
+table(s, [
+  ["항목", "값"],
+  ["group (트레이당 시도)", "8 에피소드"],
+  ["round", "24 (= 학습 트레이 한 바퀴), NFT 는 72 까지 연장"],
+  ["update / round", "2 minibatch"],
+  ["optimizer", "AdamW, lr 2e-4 (AWR 은 5e-5 도), wd 1e-4, grad clip 1.0"],
+  ["NFT", "β 1.0, C 5.0, KL 1e-4"],
+  ["DPO", "β 1000, 쌍마다 같은 t · noise"],
+  ["샘플러 (학습)", "512×512, 16 step ODE, CFG 4"],
+  ["LoRA", "r 8, α 8, attention · MLP projection, 5.9M"],
+], { x: 0.6, y: 1.5, w: 6.8, colW: [2.3, 4.5], fontSize: 13, rowH: 0.5 });
+card(s, 7.7, 1.5, 5.0, 4.5);
+heading(s, 7.95, 1.62, 4.5, "부분 점수 보상의 식", C.accent1, 16);
+para(s, 7.95, 2.15, 4.5, 3.7, "부분 점수 = 성공 보상 + 0.5 × dense\n\ndense = 0.5 × 개수 근접도\n  + 0.25 × 개수 근접도 × 빨강이 남은 줄 비율\n  + 0.25 × [두 번째 편집이 규칙을 지킴]\n\n개수 근접도 = max(0, 1 − |맞게 바꾼 수 − k| / k)\n(금지된 변경이 있거나 모양이 깨지면 0)", 14, C.text1);
+
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "부록" });
+s.addText("부록 C. 생성 모델 + RL 계열과 이번 선택", { placeholder: "title" });
+table(s, [
+  ["계열", "핵심", "샘플링", "이번 실험"],
+  ["Flow-GRPO (세미나)", "그룹 평균 대비 advantage + 단계별 확률비 (PPO-clip)", "SDE 필요", "제외 (시간)"],
+  ["DiffusionNFT", "좋은/나쁜 방향을 대비해 학습 (확률 계산 없음)", "ODE 로 충분", "비교"],
+  ["Reward-weighted (AWR)", "advantage 가중 flow matching", "ODE 로 충분", "비교"],
+  ["Diffusion-DPO", "보상 순위 쌍의 선호 학습", "ODE 로 충분", "비교"],
+], { x: 0.6, y: 1.5, w: 12.1, colW: [2.8, 5.3, 2.0, 2.0], fontSize: 15, rowH: 0.65 });
+para(s, 0.6, 5.1, 12.1, 1.4, "Flow-GRPO 논문은 같은 그룹 샘플에서 업데이트 규칙만 바꿔 SFT · Flow-DPO 와 비교했고, group 24 에서 안정적 (12 · 6 에서는 불안정) 이었다. 이번 실험의 group 8 은 그보다 작다.", 15);
+
+// ------------------------------------------------------------------ write
+(async () => {
+  const out = process.env.DECK_OUT || path.join(HERE, "tray_edit_rl.pptx");
+  await pres.writeFile({ fileName: out });
+  if (SKILL) {
+    const { applyTheme } = require(path.join(SKILL, "scripts", "apply_theme.js"));
+    await applyTheme(out, THEME);
+  }
+  console.log("wrote", out, heldout ? "(with held-out)" : "(no held-out yet)", progress ? "(with curves)" : "(no curves yet)");
+})();
