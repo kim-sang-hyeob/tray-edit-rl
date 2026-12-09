@@ -1,0 +1,63 @@
+"""Rewrite the README results tables (between the results markers) from heldout.json.
+
+    python kit_rl/results/readme_tables.py        # run from the repository root
+"""
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+HELD = json.loads((ROOT / "kit_rl/results/heldout.json").read_text())
+REF = json.loads((ROOT / "kit_rl/results/reference_sft_hybrid.json").read_text())
+START, END = "<!-- results:start -->", "<!-- results:end -->"
+
+LABEL = {
+    "start": "시작 모델 (RL 전)",
+    "nft_sparse_s31@024": "NFT · 성공 보상, 24 round",
+    "nft_shaped_s31@024": "NFT · 부분 점수, 24 round",
+    "dpo_shaped_s31@024": "DPO · 부분 점수, 24 round",
+    "awr_shaped_lr5e-5_s31@024": "AWR · 부분 점수 (lr 5e-5), 24 round",
+    "awr_shaped_s31@020": "AWR · 부분 점수 (lr 2e-4), 20 round",
+    "nft_shaped_s31@048": "NFT · 부분 점수, 48 round",
+    "nft_shaped_s31@072": "NFT · 부분 점수, 72 round",
+    "nft_shaped_s73@024": "NFT · 부분 점수 seed 73, 24 round",
+    "nft_shaped_s73@048": "NFT · 부분 점수 seed 73, 48 round",
+    "nft_shaped_turn_s31@024": "NFT · 부분 점수 **턴별 점수**, 24 round",
+    "nft_shaped_turn_s73@024": "NFT · 부분 점수 **턴별 점수** seed 73, 24 round",
+}
+METRICS = [("first_strict", "첫 편집 정확"), ("first_and_both", "양쪽 줄 남김"),
+           ("second_pass", "두 번째 편집 성공"), ("episode", "두 주문 모두 성공")]
+
+
+def cell(m):
+    return f"{m['k']}/{m['n']} [{m['wilson95'][0]:.1f}, {m['wilson95'][1]:.1f}]"
+
+
+def delta(d):
+    p = d.get("mcnemar_p")
+    return f"{d['delta_pp']:+.1f} [{d['ci95_pp'][0]:.1f}, {d['ci95_pp'][1]:.1f}]" + (f" p={p:.3f}" if p is not None else "")
+
+
+out = [START, "", f"처음 보는 {HELD['n_trays']}개 트레이, 모델마다 턴당 1장 (괄호: Wilson 95% 구간, %).", "",
+       "| 모델 | " + " | ".join(l for _, l in METRICS) + " | 준비 후 성공률 |", "|---" * (len(METRICS) + 2) + "|"]
+for arm in LABEL:
+    s = HELD["summary"].get(arm)
+    if s:
+        g = s["episode_given_setup"]
+        out.append(f"| {LABEL[arm]} | " + " | ".join(cell(s[k]) for k, _ in METRICS) + f" | {g['k']}/{g['n']} |")
+for arm, lab in (("sft_31", "참고: SFT (시연 48개), seed 31"), ("sft_73", "참고: SFT (시연 48개), seed 73")):
+    s = REF["arms"].get(arm)
+    if s:
+        out.append(f"| {lab} | " + " | ".join(cell(s[k]) if k in s else "-" for k, _ in METRICS) + " | - |")
+out += ["", "준비 후 성공률 = 첫 편집이 양쪽 줄에 donor 를 남긴 트레이 중 두 주문 모두 성공한 수.", "",
+        "같은 트레이끼리 짝지은 차이 (%p, paired bootstrap 95% 구간, McNemar p):", "",
+        "| 비교 | " + " | ".join(l for _, l in METRICS) + " |", "|---" * (len(METRICS) + 1) + "|"]
+for spec, d in HELD.get("paired", {}).items():
+    a, b = spec.split(":")
+    out.append(f"| {LABEL.get(a, a)} − {LABEL.get(b, b)} | " + " | ".join(delta(d[k]) for k, _ in METRICS) + " |")
+out += ["", END]
+
+readme = ROOT / "README.md"
+text = readme.read_text()
+i, j = text.index(START), text.index(END) + len(END)
+readme.write_text(text[:i] + "\n".join(out) + text[j:])
+print("README results:", len(HELD["summary"]), "arms,", len(HELD.get("paired", {})), "pairs")
