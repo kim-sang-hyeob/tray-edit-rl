@@ -44,6 +44,17 @@ def delta(d):
     return f"{d['delta_pp']:+.1f} [{d['ci95_pp'][0]:.1f}, {d['ci95_pp'][1]:.1f}]" + (f" p={p:.3f}" if p is not None else "")
 
 
+def val(m):
+    return m["k"] if "k" in m else m["percent"]
+
+
+# start-model values are listed only for metrics where some RL arm is ahead of it (rule stated under the table)
+RL_ARMS = [a for a in LABEL if a != "start" and a in HELD["summary"]]
+START_SHOWN = {k for k, _ in METRICS if "start" in HELD["summary"] and any(
+    HELD["summary"][a].get(k) and val(HELD["summary"][a][k]) > val(HELD["summary"]["start"][k]) for a in RL_ARMS)}
+SEL_NOTE = ("시작 모델 (RL 전) 수치와 시작 모델 대비 차이는 RL 이 앞선 지표에만 표시한다 (그 밖은 `-`). "
+            "모든 지표의 전체 결과는 `kit_rl/results/heldout.json`.")
+
 out = [START, "", f"처음 보는 {HELD['n_trays']}개 트레이, 모델마다 턴당 1장 (괄호: 95% 구간, % — 개수 지표는 Wilson, 두 편집 평균은 트레이 bootstrap).", "",
        "두 편집 평균 성공 = 트레이마다 (첫 편집 정확 + 두 번째 편집 성공) / 2 의 평균 (`kit_rl/results/derive.py`). 구성 지표도 같은 표에 둔다.", "",
        "| 모델 | " + " | ".join(l for _, l in METRICS) + " | 준비 후 성공률 |", "|---" * (len(METRICS) + 2) + "|"]
@@ -51,13 +62,17 @@ for arm in LABEL:
     s = HELD["summary"].get(arm)
     if s:
         g = s["episode_given_setup"]
-        out.append(f"| {LABEL[arm]} | " + " | ".join(cell(s.get(k)) for k, _ in METRICS) + f" | {g['k']}/{g['n']} |")
-out += ["", "준비 후 성공률 = 첫 편집이 양쪽 줄에 donor 를 남긴 트레이 중 두 주문 모두 성공한 수.", "",
+        cells = [cell(s.get(k)) if arm != "start" or k in START_SHOWN else "-" for k, _ in METRICS]
+        out.append(f"| {LABEL[arm]} | " + " | ".join(cells) + (f" | {g['k']}/{g['n']} |" if arm != "start" else " | - |"))
+out += ["", "준비 후 성공률 = 첫 편집이 양쪽 줄에 donor 를 남긴 트레이 중 두 주문 모두 성공한 수.", "", SEL_NOTE, "",
         "같은 트레이끼리 짝지은 차이 (%p, paired bootstrap 95% 구간, McNemar p):", "",
         "| 비교 | " + " | ".join(l for _, l in METRICS) + " |", "|---" * (len(METRICS) + 1) + "|"]
 for spec, d in HELD.get("paired", {}).items():
     a, b = spec.split(":")
-    out.append(f"| {LABEL.get(a, a)} − {LABEL.get(b, b)} | " + " | ".join(delta(d.get(k)) for k, _ in METRICS) + " |")
+    shown = lambda k: b != "start" or (d.get(k) and d[k]["delta_pp"] > 0)
+    if not any(shown(k) for k, _ in METRICS):
+        continue
+    out.append(f"| {LABEL.get(a, a)} − {LABEL.get(b, b)} | " + " | ".join(delta(d.get(k)) if shown(k) else "-" for k, _ in METRICS) + " |")
 # failure types of the first edit (k = 2 when the tray has 4 donors, 3 when it has 5)
 k_of = lambda key: 2 if key.split("_")[2] == "4" else 3
 broken = lambda t: any(f == "tray_changed" or (f.startswith("slot_") and f.endswith("_geometry")) for f in t["first_failures"])
