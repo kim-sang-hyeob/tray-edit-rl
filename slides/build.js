@@ -51,6 +51,21 @@ const armLabel = (a, opts = {}) => {
   if (opts.amount && AMOUNT[a]) s += ` · 학습 ${AMOUNT[a]}`;
   return s;
 };
+const score = (a) => { const m = heldout.summary[a]; return m.turn_mean ? m.turn_mean.mean : m.first_strict.k / 96; };
+const seedsOf = (a) => {
+  if (!heldout) return [a];
+  const p = parseArm(a), r = a.split("@")[1];
+  return Object.keys(heldout.summary).filter((x) => parseArm(x).method === p.method && x.split("@")[1] === r);
+};
+const bestSeed = (a) => { const c = seedsOf(a); return c.length < 2 ? a : c.sort((x, y) => score(y) - score(x) || parseArm(x).seed - parseArm(y).seed)[0]; };
+const bestLabel = (a) => { const n = seedsOf(a).length; return n < 2 ? armLabel(a) : `${armLabel(a, { seed: false })} · seed ${parseArm(a).seed} (${n}개 중 최고)`; };
+function startLine(slide, x, y, w) {
+  if (!heldout || !heldout.summary.start) return;
+  const m = heldout.summary.start;
+  para(slide, x, y, w, 0.4, `기준 — RL 전 (시작 모델): ` + METRICS.map(([k, l]) => `${l} ${kOf(m[k])}`).join(" · "), 12, C.text2);
+}
+const shortBest = (a) => (seedsOf(a).length < 2 ? armLabel(a) : `${armLabel(a, { seed: false })} · 최고 seed ${parseArm(a).seed}`);
+const BEST_NOTE = "seed 가 여럿인 방법은 96개 트레이의 두 편집 평균이 가장 높은 seed 를 보인다 (같은 트레이로 골라 낙관적 추정). 모든 seed 결과는 결과 ③.";
 const armColor = (a) => (a === "start" ? "8A919C" : (METHOD[parseArm(a).method] || { color: "2267B9" }).color);
 const AMOUNT = { "nft_shaped_s31@024": "×1", "nft_shaped_s31@048": "×2", "nft_shaped_s31@072": "×3", "nft_shaped_s73@024": "×1", "nft_shaped_s73@048": "×2" };
 // turn_mean = per tray (first edit correct + second edit correct) / 2, averaged over trays (kit_rl/results/derive.py)
@@ -391,15 +406,17 @@ if (progress && Object.keys(progress).length) {
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "결과" });
 s.addText("결과 ② 처음 보는 96개 트레이 — 방법 비교", { placeholder: "title" });
 const order = ["start", "nft_sparse_s31@024", "nft_shaped_s31@024", "dpo_shaped_s31@024", "awr_shaped_lr5e-5_s31@024", "awr_shaped_s31@020"];
-const cmp = heldout ? order.filter((a) => heldout.summary[a]) : [];
+const cmp = heldout ? [...new Set(order.filter((a) => a !== "start" && heldout.summary[a]).map(bestSeed))] : [];
 if (cmp.length >= 2) {
-  barChart(s, cmp, 0.6, 1.4, 6.6, 5.4, "성공 비율 (%)", METRICS_TURN);
-  const n = resultTable(s, cmp, 7.4, 1.45, 5.3, [], METRICS_TURN);
+  barChart(s, cmp, 0.6, 1.4, 6.6, 5.0, "성공 비율 (%)", METRICS_TURN, bestLabel);
+  startLine(s, 0.6, 6.45, 12.1);
+  const n = resultTable(s, cmp, 7.4, 1.45, 5.3, [], METRICS_TURN, bestLabel);
   const pairs = Object.entries(heldout.paired || {}).filter(([k]) => k.endsWith(":start") && cmp.includes(k.split(":")[0]))
     .sort((a, b) => b[1].first_strict.delta_pp - a[1].first_strict.delta_pp);
   if (pairs.length) {
     const [spec, d] = pairs[0];
-    para(s, 7.4, 1.55 + 0.52 * n + 0.15, 5.3, 1.3, `${armLabel(spec.split(":")[0])} − RL 전 (같은 트레이끼리):\n` + METRICS_TURN.filter(([k]) => d[k]).map(([k, l]) => `${l} ${ppp(d[k])}`).join("\n"), 12, C.text1);
+    if (cmp.some((a) => seedsOf(a).length > 1)) para(s, 7.4, 5.7, 5.3, 0.65, BEST_NOTE, 10.5, C.text2);
+    para(s, 7.4, 1.55 + 0.52 * n + 0.1, 5.3, 1.2, `${armLabel(spec.split(":")[0])} − RL 전 (같은 트레이끼리):\n` + METRICS_TURN.filter(([k]) => d[k]).map(([k, l]) => `${l} ${ppp(d[k])}`).join("\n"), 12, C.text1);
   }
 } else {
   waiting(s, 0.6, 1.5, 12.1, 5.2, "RL 전 모델과 각 방법의 96개 트레이 성공 비율과 95% 신뢰구간");
@@ -409,11 +426,12 @@ if (cmp.length >= 2) {
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "결과" });
 s.addText("결과 ③ 더 오래 학습하면 · seed 를 바꾸면", { placeholder: "title" });
 const longArms = ["start", "nft_shaped_s31@024", "nft_shaped_s31@048", "nft_shaped_s31@072", "nft_shaped_s73@024", "nft_shaped_s73@048"];
-const lng = heldout ? longArms.filter((a) => heldout.summary[a]) : [];
-if (lng.length >= 3) {
+const lng = heldout ? longArms.filter((a) => a !== "start" && heldout.summary[a]) : [];
+if (lng.length >= 2) {
+  startLine(s, 0.6, 6.45, 12.1);
   const shades = { "nft_shaped_s31@024": "9DBCE6", "nft_shaped_s31@048": "5B8FD0", "nft_shaped_s31@072": "1D4F8C", "nft_shaped_s73@024": "D9C2EE", "nft_shaped_s73@048": "8E5CC2", start: "B4BAC3" };
   const data = lng.map((a) => ({ name: armLabel(a, { amount: true }), labels: METRICS_TURN.map((m) => m[1]), values: METRICS_TURN.map(([k]) => heldout.summary[a][k].percent) }));
-  s.addChart(pres.charts.BAR, data, { x: 0.6, y: 1.4, w: 6.6, h: 5.4, barDir: "col", barGrouping: "clustered", ...chartText, chartColors: lng.map((a) => shades[a]), showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0", dataLabelFontSize: 10, dataLabelColor: "3B4556", showLegend: true, legendPos: "b", valAxisMinVal: 0, valAxisLabelFormatCode: "0", valGridLine: { color: HEX.grid, size: 0.5 }, catGridLine: { style: "none" }, showTitle: true, title: "NFT · 부분 점수: 학습량과 seed (%)", barGapWidthPct: 50 });
+  s.addChart(pres.charts.BAR, data, { x: 0.6, y: 1.4, w: 6.6, h: 5.0, barDir: "col", barGrouping: "clustered", ...chartText, chartColors: lng.map((a) => shades[a]), showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0", dataLabelFontSize: 10, dataLabelColor: "3B4556", showLegend: true, legendPos: "b", valAxisMinVal: 0, valAxisLabelFormatCode: "0", valGridLine: { color: HEX.grid, size: 0.5 }, catGridLine: { style: "none" }, showTitle: true, title: "NFT · 부분 점수: 학습량과 seed (%)", barGapWidthPct: 50 });
   resultTable(s, lng, 7.4, 1.45, 5.3, [], METRICS_TURN, (a) => armLabel(a, { amount: true }));
 } else {
   waiting(s, 0.6, 1.5, 12.1, 5.2, "NFT · 부분 점수를 더 오래 (×2 · ×3) 학습했을 때와 seed 73 반복의 96개 트레이 결과");
@@ -425,19 +443,20 @@ s.addText("디버깅 — 현재 실패 이유 (96개 트레이)", { placeholder:
 if (heldout && heldout.per_tray) {
   const kOfKey = (key) => (key.split("_")[2] === "4" ? 2 : 3);            // 4 donors → paint 2, 5 donors → paint 3
   const broken = (t) => t.first_failures.some((f) => /^slot_\d_geometry$|^tray_changed$/.test(f));
-  const fArms = ["start", "dpo_shaped_s31@024", "nft_shaped_s31@024", "nft_sparse_s31@024", "awr_shaped_lr5e-5_s31@024"].filter((a) => heldout.per_tray[a]);
+  const startT = heldout.per_tray.start ? Object.entries(heldout.per_tray.start) : [];
+  const fArms = [...new Set(["dpo_shaped_s31@024", "nft_shaped_s31@024", "nft_sparse_s31@024", "awr_shaped_lr5e-5_s31@024"].filter((a) => heldout.per_tray[a]).map(bestSeed))].filter((a) => heldout.per_tray[a]);
   const rows = [["모델", "개수 맞게 바꿈", "너무 많이 바꿈", "너무 적게 바꿈", "토큰·트레이 모양 어긋남", "첫 편집 정확"]];
   fArms.forEach((a) => {
     const T = Object.entries(heldout.per_tray[a]);
     const n = (f) => T.filter(([k, t]) => f(k, t)).length;
-    rows.push([armLabel(a, { rounds: false }), n((k, t) => t.changed === kOfKey(k)), n((k, t) => t.changed > kOfKey(k)), n((k, t) => t.changed < kOfKey(k)), n((k, t) => broken(t)), n((k, t) => t.first_strict)]);
+    rows.push([bestLabel(a), n((k, t) => t.changed === kOfKey(k)), n((k, t) => t.changed > kOfKey(k)), n((k, t) => t.changed < kOfKey(k)), n((k, t) => broken(t)), n((k, t) => t.first_strict)]);
   });
   table(s, rows.map((r, i) => (i ? r.map(String) : r)), { x: 0.6, y: 1.4, w: 12.1, colW: [3.1, 1.8, 1.8, 1.8, 2.0, 1.6], fontSize: 13, rowH: 0.48 });
   const yb = 1.5 + 0.48 * rows.length + 0.2;
   body(s, 0.6, yb, 12.1, 6.9 - yb, [
-    "RL 전 모델의 문제는 '너무 많이 바꿈' — 2개 (또는 3개) 만 바꾸라는데 4–5개를 다 바꾼다",
+    `RL 전 모델의 문제는 '너무 많이 바꿈' — 2개 (또는 3개) 만 바꾸라는데 4–5개를 다 바꾼다 (${startT.filter(([k, t]) => t.changed > kOfKey(k)).length}/96, 첫 편집 정확 ${startT.filter(([, t]) => t.first_strict).length}/96)`,
     "DPO 는 이걸 고쳤다: 개수를 맞춘 트레이가 늘고 그림은 그대로 → 첫 편집 정확이 오른 유일한 방법",
-    "NFT 는 개수는 배웠지만 토큰이 커지고 트레이가 바뀌는 그림을 그렸다 — 저장 시점이 학습 중 모양이 무너진 구간 (그 구간 시도 모양 OK 14/64, 그 전 57–64) 이었고 이후 회복",
+    "NFT · 부분 점수는 seed 마다 다르게 무너졌다 — seed 31 은 토큰이 커지고 트레이가 바뀌는 그림 (모양 어긋남 84/96, 저장 시점이 학습 중 모양이 무너진 구간), seed 73 은 첫 편집에서 아무것도 안 바꿈 (73/96)",
     "AWR 은 오히려 더 많이 바꾸고 색 오류가 늘었다 · 채점기 점검: 원본 120장을 120/120 정확히 읽음 (색 판정은 느슨, 모양 판정은 엄격)",
   ], 14);
 } else {
@@ -450,11 +469,16 @@ s.addText("개선 실험: 보상이 너무 일차원적이었다 → 턴별 점�
 // left: what the method comparison showed
 card(s, 0.6, 1.45, 5.9, 3.55);
 heading(s, 0.85, 1.55, 5.4, "방법 비교에서 보인 것", C.text1, 18);
-const obsArms = ["start", "dpo_shaped_s31@024", "nft_sparse_s31@024", "nft_shaped_s31@024"].filter((a) => heldout && heldout.summary[a]);
+const obsArms = heldout ? [...new Set(["dpo_shaped_s31@024", "nft_sparse_s31@024", "nft_shaped_s31@024"].filter((a) => heldout.summary[a]).map(bestSeed))] : [];
 if (obsArms.length >= 3) {
-  table(s, [["모델", "첫 편집 정확", "두 번째 편집 성공"], ...obsArms.map((a) => [armLabel(a, { rounds: false }), kOf(heldout.summary[a].first_strict), kOf(heldout.summary[a].second_pass)])],
-    { x: 0.85, y: 2.1, w: 5.4, colW: [2.4, 1.5, 1.5], fontSize: 12, rowH: 0.36 });
-  para(s, 0.85, 2.2 + 0.36 * (obsArms.length + 1) + 0.1, 5.4, 1.0, "첫 편집을 가장 잘한 DPO 가 두 번째 편집은 가장 약했다. NFT · 성공 보상의 두 번째 성공 9개는 모두 첫 편집에서 아무것도 안 바꾼 트레이였다 → 두 편집을 묶어 보면 무엇을 배웠는지 안 보인다.", 13, C.text1);
+  table(s, [["모델", "첫 편집 정확", "두 번째 편집 성공"], ...obsArms.map((a) => [shortBest(a), kOf(heldout.summary[a].first_strict), kOf(heldout.summary[a].second_pass)])],
+    { x: 0.85, y: 2.1, w: 5.4, colW: [2.9, 1.25, 1.25], fontSize: 12, rowH: 0.36 });
+  const untouched = obsArms.filter((a) => a.startsWith("nft") && heldout.per_tray && heldout.per_tray[a] && heldout.summary[a].second_pass.k > 0).map((a) => {
+    const T = Object.values(heldout.per_tray[a]);
+    return `${shortBest(a)} ${T.filter((t) => t.second_pass && t.changed === 0).length}/${T.filter((t) => t.second_pass).length}`;
+  });
+  para(s, 0.85, 2.2 + 0.36 * (obsArms.length + 1) + 0.17, 5.4, 0.35, `RL 전: 첫 편집 ${kOf(heldout.summary.start.first_strict)} · 두 번째 편집 ${kOf(heldout.summary.start.second_pass)}`, 12, C.text2);
+  para(s, 0.85, 2.2 + 0.36 * (obsArms.length + 1) + 0.5, 5.4, 0.95, `첫 편집을 가장 잘한 DPO 가 두 번째 편집은 가장 약했다. NFT 의 두 번째 성공은 대부분 첫 편집에서 아무것도 안 바꾼 트레이였다 (${untouched.join(", ")}) → 두 편집을 묶어 보면 무엇을 배웠는지 안 보인다.`, 13, C.text1);
 }
 // right: per-turn scoring illustration
 const firstWrong = ["B", "B", "R", "R", "B", "R"], secondOk = ["B", "B", "R", "B", "B", "R"];
@@ -489,11 +513,12 @@ const CREDIT = [  // [seed, episode-credit arm, per-turn arm, colours]
 ];
 const pairsDone = heldout ? CREDIT.filter(([, e, t]) => heldout.summary[e] && heldout.summary[t]) : [];
 if (pairsDone.length) {
-  const arms = [["start", "RL 전", "8A919C"]];
+  const arms = [];
+  startLine(s, 0.6, 6.45, 12.1);
   pairsDone.forEach(([sd, e, t, ce, ct]) => { arms.push([e, `에피소드 · seed ${sd}`, ce]); arms.push([t, `턴별 · seed ${sd}`, ct]); });
   const shown = arms.filter(([a]) => heldout.summary[a]);
   const data = shown.map(([a, l]) => ({ name: l, labels: METRICS_TURN.map((m) => m[1]), values: METRICS_TURN.map(([k]) => heldout.summary[a][k].percent) }));
-  s.addChart(pres.charts.BAR, data, { x: 0.6, y: 1.4, w: 6.6, h: 5.4, barDir: "col", barGrouping: "clustered", ...chartText, chartColors: shown.map((x) => x[2]), showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0", dataLabelFontSize: 10, dataLabelColor: "3B4556", showLegend: true, legendPos: "b", valAxisMinVal: 0, valAxisLabelFormatCode: "0", valGridLine: { color: HEX.grid, size: 0.5 }, catGridLine: { style: "none" }, showTitle: true, title: "처음 보는 96개 트레이 (%)", barGapWidthPct: 50 });
+  s.addChart(pres.charts.BAR, data, { x: 0.6, y: 1.4, w: 6.6, h: 5.0, barDir: "col", barGrouping: "clustered", ...chartText, chartColors: shown.map((x) => x[2]), showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0", dataLabelFontSize: 10, dataLabelColor: "3B4556", showLegend: true, legendPos: "b", valAxisMinVal: 0, valAxisLabelFormatCode: "0", valGridLine: { color: HEX.grid, size: 0.5 }, catGridLine: { style: "none" }, showTitle: true, title: "처음 보는 96개 트레이 (%)", barGapWidthPct: 50 });
   const head = ["지표", ...pairsDone.map(([sd]) => `seed ${sd}: 에피소드 → 턴별`)];
   const rows = [head];
   METRICS_TURN.forEach(([k, l]) => {
@@ -528,7 +553,7 @@ if (pairsDone.length) {
 // ================================================================== 15c. final fix runs
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "결과" });
 s.addText("마지막 실험: 실패 분석으로 고친 DPO · NFT", { placeholder: "title" });
-const fixArms = ["start", "dpo_shaped_s31@024", "dpo_fix_s31@008", "nft_shaped_s31@048", "nft_fix_s31@008"];
+const fixArms = ["dpo_shaped_s31@024", "dpo_fix_s31@008", "nft_shaped_s31@048", "nft_fix_s31@008"];
 const fixDone = heldout ? fixArms.filter((a) => heldout.summary[a]) : [];
 [["턴별 선호쌍", "첫 그림은 첫 편집 점수로, 두 번째 그림은 '두 번째 편집이 맞았나' 로 따로 비교 (DPO · NFT)"],
  ["깨진 그림 감점 −0.25", "모양이 어긋난 첫 그림이 '너무 많이 바꾼' 그림보다 낮은 점수를 받도록"],
@@ -541,6 +566,7 @@ const fixDone = heldout ? fixArms.filter((a) => heldout.summary[a]) : [];
 if (fixDone.some((a) => a.includes("_fix"))) {
   // "both orders" is shown only when a fix run improves it over the start model
   const st0 = heldout.summary.start;
+  startLine(s, 5.5, 4.95, 7.2);
   const epUp = st0 && fixDone.some((a) => a.includes("_fix") && heldout.summary[a].episode.k > st0.episode.k);
   barChart(s, fixDone, 5.5, 1.35, 7.3, 3.6, "처음 보는 96개 트레이 (%)", epUp ? [...METRICS_TURN, EPISODE] : METRICS_TURN);
   const P = heldout.paired || {};
@@ -552,7 +578,7 @@ if (fixDone.some((a) => a.includes("_fix"))) {
     if (epUp && heldout.summary[a].episode.k > st0.episode.k) parts.push(`두 주문 모두 성공 ${kOf(heldout.summary[a].episode)} (RL 전 ${kOf(st0.episode)})`);
     return `${armLabel(a)}: ${parts.join(" · ")}`;
   });
-  para(s, 0.6, 5.05, 12.1, 1.8, lines.join("\n") + "\n(같은 트레이끼리 짝지은 차이, 95% 구간)", 13, C.text1);
+  para(s, 0.6, 5.45, 12.1, 1.4, lines.join("\n") + "\n(같은 트레이끼리 짝지은 차이, 95% 구간)", 13, C.text1);
 } else {
   waiting(s, 5.5, 1.45, 7.2, 5.2, "DPO · NFT 수정판의 96개 트레이 평가 (목표: 첫 편집은 RL 전보다 높게, 두 번째 편집은 RL 전 수준)");
 }
@@ -566,12 +592,12 @@ s.addText("논의와 개선 방향", { placeholder: "title" });
   const k = (a, m) => (H[a] ? `${H[a][m].k}` : "?");
   const pv = (x, m) => (P[x] ? `, p=${P[x][m].mcnemar_p.toFixed(3)}` : "");
   const card1 = H.start && H["dpo_shaped_s31@024"]
-    ? `${H["dpo_shaped_s31@024"].turn_mean && P["dpo_shaped_s31@024:start"] && P["dpo_shaped_s31@024:start"].turn_mean ? `두 편집 평균 성공 ${kOf(H.start.turn_mean)} → ${kOf(H["dpo_shaped_s31@024"].turn_mean)} (${ppp(P["dpo_shaped_s31@024:start"].turn_mean)}). ` : ""}DPO 만 첫 편집 정확을 늘렸다: ${k("start", "first_strict")} → ${k("dpo_shaped_s31@024", "first_strict")}/96${P["dpo_shaped_s31@024:start"] ? ` (${pp(P["dpo_shaped_s31@024:start"].first_strict)}${pv("dpo_shaped_s31@024:start", "first_strict")})` : ""}. NFT · 부분 점수 ${k("nft_shaped_s31@024", "first_strict")}, NFT · 성공 보상 ${k("nft_sparse_s31@024", "first_strict")}, AWR ${k("awr_shaped_lr5e-5_s31@024", "first_strict")} 개는 RL 전보다 낫지 않았다.`
+    ? `${H["dpo_shaped_s31@024"].turn_mean && P["dpo_shaped_s31@024:start"] && P["dpo_shaped_s31@024:start"].turn_mean ? `두 편집 평균 성공 ${kOf(H.start.turn_mean)} → ${kOf(H["dpo_shaped_s31@024"].turn_mean)} (${ppp(P["dpo_shaped_s31@024:start"].turn_mean)}). ` : ""}DPO 만 첫 편집 정확을 늘렸다: ${k("start", "first_strict")} → ${k("dpo_shaped_s31@024", "first_strict")}/96${P["dpo_shaped_s31@024:start"] ? ` (${pp(P["dpo_shaped_s31@024:start"].first_strict)}${pv("dpo_shaped_s31@024:start", "first_strict")})` : ""}. NFT · 부분 점수 ${k(bestSeed("nft_shaped_s31@024"), "first_strict")} (최고 seed), NFT · 성공 보상 ${k("nft_sparse_s31@024", "first_strict")}, AWR ${k("awr_shaped_lr5e-5_s31@024", "first_strict")} 개는 RL 전보다 낫지 않았다.`
     : "96개 트레이 평가 대기 중.";
   const tp = ["nft_shaped_turn_s31@024:nft_shaped_s31@024", "nft_shaped_turn_s73@024:nft_shaped_s73@024"].filter((x) => P[x]);
   const turnTxt = tp.length ? " 턴별 점수: " + tp.map((x) => `seed ${x.match(/_s(\d+)@/)[1]} ${k(x.split(":")[1], "second_pass")} → ${k(x.split(":")[0], "second_pass")}/96 (${pp(P[x].second_pass)})`).join(", ") + "." : " → 턴별 점수 실험 (결과 ④).";
   const card2 = H.start && H["nft_shaped_s31@024"]
-    ? `에피소드 점수 하나를 두 턴에 같이 주면 두 번째 편집 성공이 줄었다: NFT · 부분 점수 ${k("start", "second_pass")} → ${k("nft_shaped_s31@024", "second_pass")}/96${pv("nft_shaped_s31@024:start", "second_pass")}, DPO → ${k("dpo_shaped_s31@024", "second_pass")}/96.${turnTxt}`
+    ? `어떤 방법도 두 번째 편집을 RL 전 (${k("start", "second_pass")}/96) 보다 뚜렷이 늘리지 못했다: DPO ${k("dpo_shaped_s31@024", "second_pass")}, NFT · 부분 점수 ${k(bestSeed("nft_shaped_s31@024"), "second_pass")} (최고 seed), NFT · 성공 보상 ${k("nft_sparse_s31@024", "second_pass")} — NFT 의 성공은 대부분 첫 편집을 안 한 트레이.${turnTxt}`
     : "학습 중 두 번째 편집 성공은 4–9% 뿐 → 턴별 점수 실험 (결과 ④).";
   return [
     ["방법 비교: 첫 편집은 DPO 만 늘었다", card1],
