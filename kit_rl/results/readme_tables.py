@@ -88,6 +88,9 @@ out += ["", END]
 
 readme = ROOT / "README.md"
 text = readme.read_text()
+if START not in text or END not in text:
+    print("README has no results block; nothing to update")
+    raise SystemExit(0)
 i, j = text.index(START), text.index(END) + len(END)
 readme.write_text(text[:i] + "\n".join(out) + text[j:])
 print("README results:", len(HELD["summary"]), "arms,", len(HELD.get("paired", {})), "pairs")
