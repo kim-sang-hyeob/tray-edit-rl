@@ -25,32 +25,39 @@ LABEL = {
     "dpo_fix_s31@008": "**DPO 수정판** (DPO 24 round + 8 round)",
     "nft_fix_s31@008": "**NFT 수정판** (NFT 48 round + 8 round)",
 }
-METRICS = [("first_strict", "첫 편집 정확"), ("first_and_both", "양쪽 줄 남김"),
+METRICS = [("turn_mean", "두 편집 평균 성공"), ("first_strict", "첫 편집 정확"), ("first_and_both", "양쪽 줄 남김"),
            ("second_pass", "두 번째 편집 성공"), ("episode", "두 주문 모두 성공")]
 
 
 def cell(m):
+    if m is None:
+        return "-"
+    if "k" not in m:  # turn_mean: mean of per-tray (first + second)/2, tray-bootstrap interval
+        return f"{m['percent']:.1f}% [{m['ci95'][0]:.1f}, {m['ci95'][1]:.1f}]"
     return f"{m['k']}/{m['n']} [{m['wilson95'][0]:.1f}, {m['wilson95'][1]:.1f}]"
 
 
 def delta(d):
-    p = d.get("mcnemar_p")
+    if d is None:
+        return "-"
+    p = d.get("mcnemar_p", d.get("perm_p"))
     return f"{d['delta_pp']:+.1f} [{d['ci95_pp'][0]:.1f}, {d['ci95_pp'][1]:.1f}]" + (f" p={p:.3f}" if p is not None else "")
 
 
-out = [START, "", f"처음 보는 {HELD['n_trays']}개 트레이, 모델마다 턴당 1장 (괄호: Wilson 95% 구간, %).", "",
+out = [START, "", f"처음 보는 {HELD['n_trays']}개 트레이, 모델마다 턴당 1장 (괄호: 95% 구간, % — 개수 지표는 Wilson, 두 편집 평균은 트레이 bootstrap).", "",
+       "두 편집 평균 성공 = 트레이마다 (첫 편집 정확 + 두 번째 편집 성공) / 2 의 평균 (`kit_rl/results/derive.py`). 구성 지표도 같은 표에 둔다.", "",
        "| 모델 | " + " | ".join(l for _, l in METRICS) + " | 준비 후 성공률 |", "|---" * (len(METRICS) + 2) + "|"]
 for arm in LABEL:
     s = HELD["summary"].get(arm)
     if s:
         g = s["episode_given_setup"]
-        out.append(f"| {LABEL[arm]} | " + " | ".join(cell(s[k]) for k, _ in METRICS) + f" | {g['k']}/{g['n']} |")
+        out.append(f"| {LABEL[arm]} | " + " | ".join(cell(s.get(k)) for k, _ in METRICS) + f" | {g['k']}/{g['n']} |")
 out += ["", "준비 후 성공률 = 첫 편집이 양쪽 줄에 donor 를 남긴 트레이 중 두 주문 모두 성공한 수.", "",
         "같은 트레이끼리 짝지은 차이 (%p, paired bootstrap 95% 구간, McNemar p):", "",
         "| 비교 | " + " | ".join(l for _, l in METRICS) + " |", "|---" * (len(METRICS) + 1) + "|"]
 for spec, d in HELD.get("paired", {}).items():
     a, b = spec.split(":")
-    out.append(f"| {LABEL.get(a, a)} − {LABEL.get(b, b)} | " + " | ".join(delta(d[k]) for k, _ in METRICS) + " |")
+    out.append(f"| {LABEL.get(a, a)} − {LABEL.get(b, b)} | " + " | ".join(delta(d.get(k)) for k, _ in METRICS) + " |")
 # failure types of the first edit (k = 2 when the tray has 4 donors, 3 when it has 5)
 k_of = lambda key: 2 if key.split("_")[2] == "4" else 3
 broken = lambda t: any(f == "tray_changed" or (f.startswith("slot_") and f.endswith("_geometry")) for f in t["first_failures"])
