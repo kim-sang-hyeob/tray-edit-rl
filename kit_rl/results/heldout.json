@@ -169,6 +169,62 @@
     ]
    }
   },
+  "nft_shaped_s73@024": {
+   "first_strict": {
+    "k": 5,
+    "n": 96,
+    "percent": 5.21,
+    "wilson95": [
+     2.24,
+     11.62
+    ]
+   },
+   "first_and_both": {
+    "k": 3,
+    "n": 96,
+    "percent": 3.12,
+    "wilson95": [
+     1.07,
+     8.79
+    ]
+   },
+   "episode": {
+    "k": 1,
+    "n": 96,
+    "percent": 1.04,
+    "wilson95": [
+     0.18,
+     5.67
+    ]
+   },
+   "second_pass": {
+    "k": 8,
+    "n": 96,
+    "percent": 8.33,
+    "wilson95": [
+     4.28,
+     15.59
+    ]
+   },
+   "episode_given_setup": {
+    "k": 1,
+    "n": 3,
+    "percent": 33.33,
+    "wilson95": [
+     6.15,
+     79.23
+    ]
+   },
+   "turn_mean": {
+    "mean": 0.0677,
+    "percent": 6.77,
+    "n": 96,
+    "ci95": [
+     3.12,
+     10.94
+    ]
+   }
+  },
   "nft_sparse_s31@024": {
    "first_strict": {
     "k": 2,
@@ -431,6 +487,56 @@
      -0.52
     ],
     "perm_p": 0.0514
+   }
+  },
+  "nft_shaped_s73@024:start": {
+   "first_strict": {
+    "delta_pp": -3.12,
+    "ci95_pp": [
+     -10.42,
+     4.17
+    ],
+    "a_only": 5,
+    "b_only": 8,
+    "mcnemar_p": 0.5810546875
+   },
+   "first_and_both": {
+    "delta_pp": -4.17,
+    "ci95_pp": [
+     -10.42,
+     2.08
+    ],
+    "a_only": 3,
+    "b_only": 7,
+    "mcnemar_p": 0.34375
+   },
+   "episode": {
+    "delta_pp": -1.04,
+    "ci95_pp": [
+     -4.17,
+     2.08
+    ],
+    "a_only": 1,
+    "b_only": 2,
+    "mcnemar_p": 1.0
+   },
+   "second_pass": {
+    "delta_pp": 0.0,
+    "ci95_pp": [
+     -7.29,
+     7.29
+    ],
+    "a_only": 7,
+    "b_only": 7,
+    "mcnemar_p": 1.0
+   },
+   "turn_mean": {
+    "delta_pp": -1.56,
+    "ci95_pp": [
+     -7.29,
+     4.17
+    ],
+    "perm_p": 0.7247
    }
   },
   "nft_sparse_s31@024:start": {
@@ -6332,6 +6438,1255 @@
      "wrong_number_changed"
     ],
     "changed": 2
+   }
+  },
+  "nft_shaped_s73@024": {
+   "test2_4_5_01": {
+    "first_strict": false,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_4_5_03": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_4_5_04": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_5_4_07": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_2_5_06": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_1_4_07": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_1_5_05": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_3_4_03": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_3_4_00": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_1_4_03": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_3_5_06": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_0_4_04": {
+    "first_strict": true,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": true,
+    "episode": true,
+    "first_failures": [],
+    "changed": 2
+   },
+   "test2_0_4_06": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_4_5_06": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_1_4_02": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_0_5_07": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_5_4_02": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_3_5_03": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_4_5_00": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_1_4_04": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_5_5_03": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_3_4_07": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_1_5_02": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_5_5_05": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_4_5_02": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_1_5_06": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_0_5_03": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_1_5_07": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_1_4_05": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_4_4_07": {
+    "first_strict": false,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_3_5_05": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_3_4_01": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_0_4_01": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_2_4_01": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_3_5_01": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_4_4_03": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_5_5_01": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_2_4_07": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_unknown_color",
+     "slot_3_unknown_color",
+     "slot_5_unknown_color",
+     "unauthorized_color_change",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 3
+   },
+   "test2_4_5_05": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_2_5_01": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_4_4_01": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_0_5_02": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_unknown_color",
+     "slot_3_unknown_color",
+     "unauthorized_color_change",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots"
+    ],
+    "first_and_both": true,
+    "episode": false,
+    "first_failures": [],
+    "changed": 3
+   },
+   "test2_5_4_06": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_5_4_05": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_3_5_00": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_2_4_05": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [],
+    "changed": 2
+   },
+   "test2_3_4_06": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_2_5_02": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": true,
+    "episode": false,
+    "first_failures": [],
+    "changed": 3
+   },
+   "test2_3_4_04": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_5_4_00": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_2_4_00": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "slot_1_unknown_color",
+     "slot_5_unknown_color",
+     "unauthorized_color_change",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [],
+    "changed": 2
+   },
+   "test2_5_4_01": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_0_5_05": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_5_5_06": {
+    "first_strict": false,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_3_4_02": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_1_5_03": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_4_4_02": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_0_4_03": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_1_5_04": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_2_5_05": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_1_5_00": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_1_4_06": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_2_5_03": {
+    "first_strict": false,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_2_4_06": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "slot_2_unknown_color",
+     "unauthorized_color_change",
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_3_4_05": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_2_4_02": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_0_5_04": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_0_5_06": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_4_4_06": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_1_4_01": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_2_5_07": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_4_5_07": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_0_4_00": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_2_5_00": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "slot_4_unknown_color",
+     "slot_5_unknown_color",
+     "unauthorized_color_change",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_2_4_03": {
+    "first_strict": false,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_2_5_04": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_unknown_color",
+     "unauthorized_color_change",
+     "changed_outside_eligible_slots"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_5_4_04": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_4_4_04": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_1_4_00": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_4_4_05": {
+    "first_strict": false,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_5_5_02": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_3_5_04": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_5_5_00": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_3_5_02": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_4_4_00": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_0_5_00": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_5_5_07": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_0_5_01": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "unreadable_first_state"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "slot_2_unknown_color",
+     "slot_3_unknown_color",
+     "unauthorized_color_change",
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_3_5_07": {
+    "first_strict": false,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_2_4_04": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_5_4_03": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_0_4_07": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_0_4_05": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 3
+   },
+   "test2_0_4_02": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_5_5_04": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_1_5_01": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
    }
   },
   "nft_sparse_s31@024": {
