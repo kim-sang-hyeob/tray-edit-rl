@@ -23,6 +23,8 @@ LABEL = {
     "nft_shaped_s73@048": "NFT · 부분 점수 seed 73, 48 round",
     "nft_shaped_turn_s31@024": "NFT · 부분 점수 **턴별 점수**, 24 round",
     "nft_shaped_turn_s73@024": "NFT · 부분 점수 **턴별 점수** seed 73, 24 round",
+    "dpo_fix_s31@008": "**DPO 수정판** (DPO 24 round + 8 round)",
+    "nft_fix_s31@008": "**NFT 수정판** (NFT 48 round + 8 round)",
 }
 METRICS = [("first_strict", "첫 편집 정확"), ("first_and_both", "양쪽 줄 남김"),
            ("second_pass", "두 번째 편집 성공"), ("episode", "두 주문 모두 성공")]
@@ -54,6 +56,17 @@ out += ["", "준비 후 성공률 = 첫 편집이 양쪽 줄에 donor 를 남긴
 for spec, d in HELD.get("paired", {}).items():
     a, b = spec.split(":")
     out.append(f"| {LABEL.get(a, a)} − {LABEL.get(b, b)} | " + " | ".join(delta(d[k]) for k, _ in METRICS) + " |")
+# failure types of the first edit (k = 2 when the tray has 4 donors, 3 when it has 5)
+k_of = lambda key: 2 if key.split("_")[2] == "4" else 3
+broken = lambda t: any(f == "tray_changed" or (f.startswith("slot_") and f.endswith("_geometry")) for f in t["first_failures"])
+out += ["", "첫 편집 실패 유형 (트레이 수):", "",
+        "| 모델 | 개수 맞게 바꿈 | 너무 많이 바꿈 | 너무 적게 바꿈 | 토큰·트레이 모양 어긋남 | 첫 편집 정확 |", "|---|---|---|---|---|---|"]
+for arm in LABEL:
+    T = HELD.get("per_tray", {}).get(arm)
+    if T:
+        c = lambda f: sum(1 for k, t in T.items() if f(k, t))
+        out.append(f"| {LABEL[arm]} | {c(lambda k, t: t['changed'] is not None and t['changed'] == k_of(k))} | {c(lambda k, t: t['changed'] is not None and t['changed'] > k_of(k))} | "
+                   f"{c(lambda k, t: t['changed'] is not None and t['changed'] < k_of(k))} | {c(lambda k, t: broken(t))} | {c(lambda k, t: t['first_strict'])} |")
 out += ["", END]
 
 readme = ROOT / "README.md"
