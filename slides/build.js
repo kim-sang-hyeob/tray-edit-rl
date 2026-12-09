@@ -337,7 +337,7 @@ table(s, [
   ["학습률", "AWR  lr 2e-4  vs  5e-5", "24 round"],
   ["학습량", "NFT · 부분 점수  24 → 48 → 72 round", "최대 72 round"],
   ["seed 변동", "NFT · 부분 점수  seed 31  vs  seed 73", "48 round"],
-  ["점수 주는 방식", "NFT · 부분 점수  에피소드 점수  vs  턴별 점수", "24 round"],
+  ["점수 주는 방식", "NFT · 부분 점수  에피소드 점수  vs  턴별 점수  (seed 31 · 73)", "24 round"],
 ], { x: 0.6, y: 1.55, w: 12.1, colW: [2.6, 7.0, 2.5], fontSize: 16, rowH: 0.58 });
 body(s, 0.6, 5.85, 12.1, 1.0, ["모든 실험이 같은 시작 모델 · 같은 트레이 순서 · round 당 같은 시도 수 (8번)", "가장 좋은 방법은 학습 중 성공 점수로 고르고, 마지막에 처음 보는 96개 트레이로 평가"], 16);
 
@@ -445,34 +445,51 @@ if (base31 && base31.every((h) => h.n_first_fail !== undefined && h.n_first_fail
   para(s, 0.85, 5.45, 11.6, 1.2, "가설: 첫 편집이 틀린 시도가 대부분이라, 에피소드 점수로는 두 번째 편집이 거의 배우지 못한다. 다음 주문 대비는 첫 편집의 '양쪽 줄 남김' 점수로 계속 보상한다.", 15, C.text1);
 }
 
-// ================================================================== 15b. results 4: episode vs per-turn credit
+// ================================================================== 15b. results 4: episode vs per-turn credit, seeds 31 and 73
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "결과" });
 s.addText("결과 ④ 에피소드 점수 vs 턴별 점수 (NFT · 부분 점수, 24 round)", { placeholder: "title" });
-const TURN_LABEL = { start: "RL 전", [EPISODE_ARM]: "에피소드 점수", [TURN_ARM]: "턴별 점수" };
-if (heldout && heldout.summary[TURN_ARM] && heldout.summary[EPISODE_ARM]) {
-  const arms = ["start", EPISODE_ARM, TURN_ARM].filter((a) => heldout.summary[a]);
-  const data = arms.map((a) => ({ name: TURN_LABEL[a], labels: METRICS_TURN.map((m) => m[1]), values: METRICS_TURN.map(([k]) => heldout.summary[a][k].percent) }));
-  s.addChart(pres.charts.BAR, data, { x: 0.6, y: 1.4, w: 6.6, h: 5.4, barDir: "col", barGrouping: "clustered", ...chartText, chartColors: arms.map((a) => (a === TURN_ARM ? "CE3B39" : armColor(a))), showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0", dataLabelFontSize: 11, dataLabelColor: "3B4556", showLegend: true, legendPos: "b", valAxisMinVal: 0, valAxisLabelFormatCode: "0", valGridLine: { color: HEX.grid, size: 0.5 }, catGridLine: { style: "none" }, showTitle: true, title: "처음 보는 96개 트레이 (%)", barGapWidthPct: 60 });
-  const d = (heldout.paired || {})[`${TURN_ARM}:${EPISODE_ARM}`];
-  const cell = (a, k) => { const m = heldout.summary[a][k]; return m ? `${m.k}/${m.n}` : "-"; };
-  const rows = [["지표", "에피소드", "턴별", "차이 %p [95% CI]"]];
+const CREDIT = [  // [seed, episode-credit arm, per-turn arm, colours]
+  [31, "nft_shaped_s31@024", "nft_shaped_turn_s31@024", "2267B9", "CE3B39"],
+  [73, "nft_shaped_s73@024", "nft_shaped_turn_s73@024", "4F8FE8", "E46B66"],
+];
+const pairsDone = heldout ? CREDIT.filter(([, e, t]) => heldout.summary[e] && heldout.summary[t]) : [];
+if (pairsDone.length) {
+  const arms = [["start", "RL 전", "8A919C"]];
+  pairsDone.forEach(([sd, e, t, ce, ct]) => { arms.push([e, `에피소드 · seed ${sd}`, ce]); arms.push([t, `턴별 · seed ${sd}`, ct]); });
+  const shown = arms.filter(([a]) => heldout.summary[a]);
+  const data = shown.map(([a, l]) => ({ name: l, labels: METRICS_TURN.map((m) => m[1]), values: METRICS_TURN.map(([k]) => heldout.summary[a][k].percent) }));
+  s.addChart(pres.charts.BAR, data, { x: 0.6, y: 1.4, w: 6.6, h: 5.4, barDir: "col", barGrouping: "clustered", ...chartText, chartColors: shown.map((x) => x[2]), showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0", dataLabelFontSize: 10, dataLabelColor: "3B4556", showLegend: true, legendPos: "b", valAxisMinVal: 0, valAxisLabelFormatCode: "0", valGridLine: { color: HEX.grid, size: 0.5 }, catGridLine: { style: "none" }, showTitle: true, title: "처음 보는 96개 트레이 (%)", barGapWidthPct: 50 });
+  const head = ["지표", ...pairsDone.map(([sd]) => `seed ${sd}: 에피소드 → 턴별`)];
+  const rows = [head];
   [...METRICS_TURN, ["episode_given_setup", "준비 후 성공률"]].forEach(([k, l]) => {
-    const diff = d && d[k] ? `${d[k].delta_pp >= 0 ? "+" : ""}${d[k].delta_pp}\n${ci(d[k].ci95_pp)}` : "-";
-    rows.push([l, cell(EPISODE_ARM, k), cell(TURN_ARM, k), diff]);
+    rows.push([l, ...pairsDone.map(([, e, t]) => {
+      const me = heldout.summary[e][k], mt = heldout.summary[t][k];
+      const d = ((heldout.paired || {})[`${t}:${e}`] || {})[k];
+      const counts = me && mt ? (k === "episode_given_setup" ? `${me.k}/${me.n} → ${mt.k}/${mt.n}` : `${me.k} → ${mt.k} /96`) : "-";
+      return d && k !== "episode_given_setup" ? `${counts}\n${d.delta_pp >= 0 ? "+" : ""}${d.delta_pp}%p ${ci(d.ci95_pp)}` : counts;
+    })]);
   });
-  table(s, rows, { x: 7.4, y: 1.45, w: 5.3, colW: [1.7, 1.05, 1.05, 1.5], fontSize: 12, rowH: 0.55 });
-  para(s, 7.4, 1.6 + 0.55 * rows.length + 0.2, 5.3, 1.3, "차이 = 턴별 − 에피소드, 같은 트레이끼리 짝지은 bootstrap 95% 구간. 준비 후 성공률 = 첫 편집이 양쪽 줄을 남긴 트레이 중 두 주문 모두 성공.", 12, C.text2);
-} else if (progress && progress.nft_shaped_turn_s31 && progress.nft_shaped_s31) {
-  const n = Math.min(24, Math.max(progress.nft_shaped_turn_s31.length, 1));
+  const cw = pairsDone.length === 2 ? [1.5, 1.9, 1.9] : [1.9, 3.4];
+  table(s, rows, { x: 7.4, y: 1.45, w: 5.3, colW: cw, fontSize: 11, rowH: 0.6 });
+  para(s, 7.4, 1.6 + 0.6 * rows.length + 0.2, 5.3, 1.2, "%p 차이 = 턴별 − 에피소드, 같은 트레이끼리 짝지은 bootstrap 95% 구간. 준비 후 성공률 = 첫 편집이 양쪽 줄을 남긴 트레이 중 두 주문 모두 성공.", 12, C.text2);
+} else if (progress && (progress.nft_shaped_turn_s31 || progress.nft_shaped_turn_s73)) {
   const labels = Array.from({ length: 24 }, (_, i) => String(i + 1));
-  const smooth = (arr, k = 4) => arr.map((_, i) => { const w = arr.slice(Math.max(0, i - k + 1), i + 1).filter((v) => v !== null); return w.length ? w.reduce((a, b) => a + b, 0) / w.length : null; });
-  const line = (run, key, name) => { const v = smooth(progress[run].slice(0, 24).map((h) => h[key])); return { name, labels, values: labels.map((_, i) => (i < v.length ? v[i] : null)) }; };
-  const opts = (title) => ({ ...chartText, showTitle: true, title, chartColors: ["2267B9", "CE3B39"], lineSize: 2, lineDataSymbol: "none", showLegend: true, legendPos: "b", valAxisMinVal: 0, valAxisLabelFormatCode: "0%", valGridLine: { color: HEX.grid, size: 0.5 }, catGridLine: { style: "none" }, catAxisTitle: "round (같은 트레이 순서)", showCatAxisTitle: true, catAxisTitleFontSize: 11, catAxisTitleColor: HEX.axis, catAxisLabelFrequency: 2 });
-  s.addChart(pres.charts.LINE, [line("nft_shaped_s31", "mean_turn2", "에피소드 점수"), line("nft_shaped_turn_s31", "mean_turn2", "턴별 점수")], { x: 0.6, y: 1.4, w: 6.6, h: 4.9, ...opts("학습 중 두 번째 편집 성공 비율 (4 round 평균)") });
-  para(s, 0.6, 6.4, 6.6, 0.5, `턴별 점수 run 은 ${progress.nft_shaped_turn_s31.length} / 24 round 진행`, 13);
-  waiting(s, 7.4, 1.5, 5.3, 5.2, "두 방식의 96개 트레이 평가 (첫 편집 · 두 번째 편집 · 두 주문 모두 성공)");
+  const smooth = (arr, k = 4) => arr.map((_, i) => { const w = arr.slice(Math.max(0, i - k + 1), i + 1).filter((v) => v !== null && v !== undefined); return w.length ? w.reduce((a, b) => a + b, 0) / w.length : null; });
+  const series = [], colors = [];
+  CREDIT.forEach(([sd, e, t, ce, ct]) => {
+    const er = e.split("@")[0], tr = t.split("@")[0];
+    if (!progress[tr] || !progress[er]) return;
+    [[er, `에피소드 · seed ${sd}`, ce], [tr, `턴별 · seed ${sd}`, ct]].forEach(([run, name, col]) => {
+      const v = smooth(progress[run].slice(0, 24).map((h) => h.mean_turn2));
+      series.push({ name, labels, values: labels.map((_, i) => (i < v.length ? v[i] : null)) }); colors.push(col);
+    });
+  });
+  s.addChart(pres.charts.LINE, series, { x: 0.6, y: 1.4, w: 6.6, h: 4.9, ...chartText, showTitle: true, title: "학습 중 두 번째 편집 성공 비율 (4 round 평균)", chartColors: colors, lineSize: 2, lineDataSymbol: "none", showLegend: true, legendPos: "b", valAxisMinVal: 0, valAxisLabelFormatCode: "0%", valGridLine: { color: HEX.grid, size: 0.5 }, catGridLine: { style: "none" }, catAxisTitle: "round (같은 seed 는 같은 트레이 순서)", showCatAxisTitle: true, catAxisTitleFontSize: 11, catAxisTitleColor: HEX.axis, catAxisLabelFrequency: 2 });
+  const prog = CREDIT.map(([sd, , t]) => (progress[t.split("@")[0]] ? `seed ${sd} ${progress[t.split("@")[0]].length}/24` : null)).filter(Boolean).join(" · ");
+  para(s, 0.6, 6.4, 6.6, 0.5, `턴별 점수 run 진행: ${prog} round`, 13);
+  waiting(s, 7.4, 1.5, 5.3, 5.2, "두 방식 × seed 2개의 96개 트레이 평가 (첫 편집 · 두 번째 편집 · 두 주문 모두 성공)");
 } else {
-  waiting(s, 0.6, 1.5, 12.1, 5.2, "턴별 점수 run 학습 · 96개 트레이 평가 진행 중");
+  waiting(s, 0.6, 1.5, 12.1, 5.2, "턴별 점수 run (seed 31 · 73) 학습 · 96개 트레이 평가 진행 중");
 }
 
 // ================================================================== 15. discussion

@@ -108,6 +108,7 @@
 | `nft_shaped_s31` 연장 | DiffusionNFT | shaped | 학습량 비교 — 24 round 뒤 같은 run 을 72 round (학습 트레이 3바퀴) 까지 이어 학습, 24·48·72 round 모델을 각각 평가 |
 | `nft_shaped_s73` | DiffusionNFT | shaped | 시드 변동 — 같은 설정을 seed 73 으로 48 round |
 | `nft_shaped_turn_s31` | DiffusionNFT | shaped, **턴별 점수** | 신용 할당 — 첫 편집은 첫 편집 점수(정확·양쪽 줄·부분 점수)로, 두 번째 편집은 자기 첫 이미지 위에서 맞게 고쳤는지로 따로 advantage. 같은 seed 라 학습 트레이 순서가 `nft_shaped_s31` 과 같아 round 별로 바로 비교된다 |
+| `nft_shaped_turn_s73` | DiffusionNFT | shaped, **턴별 점수** | 같은 비교를 seed 73 으로 반복 (`nft_shaped_s73` 의 24 round 모델과 짝) — 에피소드 점수 vs 턴별 점수 × seed 2개 |
 
 - **선택 규칙**: 학습 rollout 의 sparse 보상 곡선 (후반 절반 평균)으로 최고 방법을 고른다. held-out 평가는 선택에 쓰지 않는다.
 - **평가**: held-out 96 트레이, 턴당 한 장 (재시도·선택 없음), 512×512, 20 step, CFG 4, 트레이별 고정 noise seed.
