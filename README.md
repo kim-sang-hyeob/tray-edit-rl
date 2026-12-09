@@ -107,11 +107,13 @@
 | `awr_shaped_lr5e-5_s31` | AWR (lr 5e-5) | shaped | 학습률 비교 — lr 2e-4 AWR 이 색을 망가뜨려 보상 0 에 갇힌 뒤 추가 |
 | `nft_shaped_s31` 연장 | DiffusionNFT | shaped | 학습량 비교 — 24 round 뒤 같은 run 을 72 round (학습 트레이 3바퀴) 까지 이어 학습, 24·48·72 round 모델을 각각 평가 |
 | `nft_shaped_s73` | DiffusionNFT | shaped | 시드 변동 — 같은 설정을 seed 73 으로 48 round |
+| `nft_shaped_turn_s31` | DiffusionNFT | shaped, **턴별 점수** | 신용 할당 — 첫 편집은 첫 편집 점수(정확·양쪽 줄·부분 점수)로, 두 번째 편집은 자기 첫 이미지 위에서 맞게 고쳤는지로 따로 advantage. 같은 seed 라 학습 트레이 순서가 `nft_shaped_s31` 과 같아 round 별로 바로 비교된다 |
 
 - **선택 규칙**: 학습 rollout 의 sparse 보상 곡선 (후반 절반 평균)으로 최고 방법을 고른다. held-out 평가는 선택에 쓰지 않는다.
 - **평가**: held-out 96 트레이, 턴당 한 장 (재시도·선택 없음), 512×512, 20 step, CFG 4, 트레이별 고정 noise seed.
   기존 SFT/hybrid 평가와 같은 프로토콜·같은 seed 라서 직접 비교할 수 있다.
-- **지표**: first_strict, first_and_both, episode (각각 96 중 성공 수).
+- **지표**: first_strict, first_and_both, episode (각각 96 중 성공 수), 그리고 실패 원인 분석용으로
+  second_pass (두 번째 편집이 자기 첫 이미지 위에서 맞는가), episode_given_setup (첫 편집이 양쪽 줄을 남긴 트레이 중 두 주문 모두 성공한 비율).
 - **불확실성**: 비율은 Wilson 95% 구간, 같은 트레이끼리의 차이는 paired bootstrap 95% 구간 (20,000회) + exact McNemar p.
 - **시드 변동**: 학습 중 점수가 가장 높았던 NFT·shaped 를 seed 73 으로 반복 (24·48 round 모두 평가).
 - **이어 학습**: `--epochs` 만 늘려 같은 명령을 다시 실행하면 저장된 상태 (LoRA·optimizer·기록) 에서 이어 간다. 매 epoch 끝의 모델은 `checkpoints/roundNNN/` 에 남는다.

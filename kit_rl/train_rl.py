@@ -23,6 +23,16 @@ Rewards
           of rows that still hold a donor + 0.25 * legal second edit relative to
           the model's own first image.
 Model selection uses the sparse reward only, so partial credit cannot inflate it.
+
+Credit (--credit)
+  episode  one score per episode; its group advantage is applied to both the first
+           and the second image (default; the original runs).
+  turn     per-turn scores: the first image is scored on its own part of the reward
+           (strict, both rows left, and for shaped the count / rows partial credit),
+           the second image only on whether it is a legal second edit of the model's
+           own first image. Each turn has its own group advantage, so a good second
+           edit after a failed first edit still counts. Foresight is still rewarded
+           in turn 1 through "both rows left". nft / awr only.
 """
 import argparse
 import json
@@ -64,7 +74,10 @@ def episode_reward(row, s1, s2):
     keep = count * (0.5 * rows_left[0] + 0.5 * rows_left[1])
     second_legal = float(bool(s2.get("pass")))
     dense = 0.5 * count + 0.25 * keep + 0.25 * second_legal
+    turn1_sparse = 0.25 * strict1 + 0.25 * both
     return {"sparse": sparse, "dense": dense, "shaped": sparse + 0.5 * dense,
+            "turn1_sparse": turn1_sparse, "turn1_shaped": turn1_sparse + 0.5 * (0.5 * count + 0.25 * keep),
+            "turn2": second_legal,
             "first_strict": strict1, "first_and_both": both, "episode": ep,
             "n_correct_changes": n_ok, "illegal_changes": illegal, "geometry_ok": geometry,
             "second_legal": bool(s2.get("pass"))}
@@ -142,7 +155,7 @@ def update_nft(net, batch, adv, items, ctxs, tag, row, scale):
         delta = base.BETA * (cur - old)
         pos = base.mse_clean(z, t, old + delta, x)
         neg = base.mse_clean(z, t, old - delta, x)
-        r = float(mixing[i])
+        r = float(mixing[turn][i])
         loss = (base.ADV_CLIP / base.BETA) * (r * pos + (1 - r) * neg) + base.KL * (cur - ref).square().mean()
         (loss * scale).backward()
         losses.append(float(loss.detach()))
@@ -151,14 +164,14 @@ def update_nft(net, batch, adv, items, ctxs, tag, row, scale):
 
 def update_awr(net, batch, adv, items, ctxs, tag, row, scale, tau=1.0):
     w = np.exp(adv / tau)
-    w = w / w.mean()
+    w = w / w.mean(axis=1, keepdims=True)
     losses = []
     for turn, i in items:
         key = ("kitrl-awr", tag, row["key"], i, turn)
         x, src, t, noise, z = _noised(batch, turn, i, key)
         cur = _forward(net, "default", z, src, t, ctxs[turn], True)
         fm = (cur - (noise - x)).square().mean()
-        loss = float(w[i]) * fm
+        loss = float(w[turn][i]) * fm
         (loss * scale).backward()
         losses.append(float(fm.detach()))
     return {"loss": float(np.mean(losses)), "weights": w.tolist()}
@@ -205,7 +218,11 @@ def run(args):
     name = args.name or f"{args.method}_{args.reward}_s{args.seed}"
     folder = RUNS / name
     folder.mkdir(parents=True, exist_ok=True)
+    if args.credit == "turn" and args.method == "dpo":
+        raise ValueError("--credit turn is implemented for nft and awr only")
     config = {k: v for k, v in vars(args).items()}
+    if config["credit"] == "episode":
+        config.pop("credit")                 # keeps configs of the original runs unchanged
     config.update(name=name, start="warmstart common LoRA", start_sha=ex.COMMON_SHA, rounds=len(plan),
                   board_order=[rows[i]["key"] for i in order], solver_steps=base.SOLVER_STEPS,
                   nft_beta=base.BETA, nft_adv_clip=base.ADV_CLIP, nft_kl=base.KL)
@@ -262,20 +279,29 @@ def run(args):
                         tag, args.group)
         eps = batch["episodes"]
         r = np.array([ep[args.reward] for ep in eps], dtype=float)
+        if args.credit == "turn":
+            per_turn = np.array([[ep[f"turn1_{args.reward}"] for ep in eps], [ep["turn2"] for ep in eps]], dtype=float)
+        else:
+            per_turn = np.stack([r, r])
+        live = [t for t in range(2) if per_turn[t].std() > 0]      # turns whose group has a signal
         note = {"step": len(history) + 1, "epoch": e, "key": row["key"],
                 **{f"mean_{k}": float(np.mean([ep[k] for ep in eps]))
-                   for k in ("sparse", "dense", "shaped", "first_strict", "first_and_both", "episode")},
+                   for k in ("sparse", "dense", "shaped", "first_strict", "first_and_both", "episode", "turn2")},
                 "rewards": r.tolist(), "stepped": 0}
-        if r.std() > 0:
-            adv = (r - r.mean()) / (r.std() + 1e-4)
-            note["advantages"] = adv.tolist()
+        if args.credit == "turn":
+            note["turn_rewards"] = per_turn.tolist()
+        if live:
+            adv = np.zeros_like(per_turn)
+            for t in live:
+                adv[t] = (per_turn[t] - per_turn[t].mean()) / (per_turn[t].std() + 1e-4)
+            note["advantages"] = adv.tolist() if args.credit == "turn" else adv[0].tolist()
             rng = random.Random(base.seed_for("kitrl-minibatch", tag, row["key"]))
             if args.method == "dpo":
                 rank = np.argsort(-r, kind="stable")
                 units = [(t, (int(rank[j]), int(rank[-1 - j]))) for j in range(args.group // 2)
                          if r[rank[j]] > r[rank[-1 - j]] for t in range(2)]
             else:
-                units = [(t, j) for t in range(2) for j in range(args.group)]
+                units = [(t, j) for t in live for j in range(args.group)]
             rng.shuffle(units)
             chunks = [units[j::args.updates_per_round] for j in range(args.updates_per_round)]
             stats = []
@@ -343,5 +369,7 @@ if __name__ == "__main__":
     ap.add_argument("--lr", type=float, default=2e-4)
     ap.add_argument("--updates_per_round", type=int, default=2)
     ap.add_argument("--dpo_beta", type=float, default=1000.0)
+    ap.add_argument("--credit", choices=["episode", "turn"], default="episode",
+                    help="episode: one advantage for both turns; turn: separate per-turn scores (nft/awr)")
     ap.add_argument("--name", default=None)
     run(ap.parse_args())

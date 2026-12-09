@@ -9,6 +9,10 @@ Metrics per arm over the 96 held-out trays:
   first_strict    first edit exactly correct
   first_and_both  ... and a donor token left in both rows (the foresight the task needs)
   episode         both orders strictly correct
+  second_pass     the second edit is a legal second edit of the model's own first image
+                  (judged on whatever the first edit produced)
+  episode_given_setup  episodes solved among trays whose first edit was strict and left a
+                  donor in both rows (how often a good set-up is converted in turn 2)
 Intervals: Wilson 95% for rates; for paired differences between two arms on the
 same trays, exact two-sided McNemar p and a 95% percentile bootstrap (20,000 draws).
 """
@@ -28,7 +32,7 @@ sys.path[:0] = [str(TWO), str(KIT)]
 from score_episode import score_episode  # noqa: E402
 
 MANIFEST = TWO / "data/test/manifest.json"
-METRICS = ("first_strict", "first_and_both", "episode")
+METRICS = ("first_strict", "first_and_both", "episode", "second_pass")
 
 
 def wilson(k, n, z=1.959964):
@@ -57,7 +61,11 @@ def score_arm(folder, rows):
             original = f.convert("RGB")
         with Image.open(d / "turn1.png") as f1, Image.open(d / "turn2.png") as f2:
             res = score_episode(row, original, f1.convert("RGB"), f2.convert("RGB"))
+        if "second" not in res:
+            raise KeyError(f"score_episode result has no 'second' entry: {sorted(res)}")
         out[row["key"]] = {"first_strict": bool(res["first"]["pass"]),
+                           "second_pass": bool(res["second"]["pass"]),
+                           "second_failures": res["second"].get("failures", []),
                            "first_and_both": bool(res["first"]["first_and_both"]),
                            "episode": bool(res["episode_pass"]),
                            "first_failures": res["first"].get("failures", []),
@@ -71,6 +79,10 @@ def summarise(per_tray):
     for m in METRICS:
         k = sum(v[m] for v in per_tray.values())
         s[m] = {"k": k, "n": n, "percent": round(100 * k / n, 2), "wilson95": wilson(k, n)}
+    setup = [v for v in per_tray.values() if v["first_and_both"]]
+    k = sum(v["episode"] for v in setup)
+    s["episode_given_setup"] = {"k": k, "n": len(setup), "percent": round(100 * k / len(setup), 2) if setup else None,
+                                "wilson95": wilson(k, len(setup))}
     return s
 
 
