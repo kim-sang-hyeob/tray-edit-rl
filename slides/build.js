@@ -68,6 +68,8 @@ function startLine(slide, arms, x, y, w) {
   if (!better.length) return;
   para(slide, x, y, w, 0.45, `RL 전 (시작 모델): ` + better.map(([k, l]) => `${l} ${kOf(m[k])}`).join(" · ") + `   (${SEL_NOTE})`, 11, C.text2);
 }
+const FIXED = { "dpo_shaped_s31@024": ["dpo_fix_s31@008"], "nft_shaped_s31@024": ["nft_fix_s31@008", "nft_shaped_turn_s31@024"] };
+const fixedOf = (a) => (heldout && FIXED[a] ? FIXED[a].find((x) => heldout.summary[x]) || a : a);
 const shortBest = (a) => (seedsOf(a).length < 2 ? armLabel(a) : `${armLabel(a, { seed: false })} · 최고 seed ${parseArm(a).seed}`);
 const BEST_NOTE = "seed 가 여럿인 방법은 96개 트레이의 두 편집 평균이 가장 높은 seed 를 보인다 (같은 트레이로 골라 낙관적 추정). 모든 seed 결과는 결과 ③.";
 const armColor = (a) => (a === "start" ? "8A919C" : (METHOD[parseArm(a).method] || { color: "2267B9" }).color);
@@ -410,9 +412,9 @@ if (progress && Object.keys(progress).length) {
 
 // ================================================================== 13. results: method comparison on 96 trays
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "결과" });
-s.addText("결과 ② 처음 보는 96개 트레이 — 방법 비교", { placeholder: "title" });
+s.addText("결과 ② 처음 보는 96개 트레이 — 방법 비교 (DPO · NFT 는 수정판)", { placeholder: "title" });
 const order = ["start", "nft_sparse_s31@024", "nft_shaped_s31@024", "dpo_shaped_s31@024", "awr_shaped_lr5e-5_s31@024", "awr_shaped_s31@020"];
-const cmp = heldout ? [...new Set(order.filter((a) => a !== "start" && heldout.summary[a]).map(bestSeed))] : [];
+const cmp = heldout ? [...new Set(order.filter((a) => a !== "start" && heldout.summary[a]).map((a) => (fixedOf(a) !== a ? fixedOf(a) : bestSeed(a))))] : [];
 if (cmp.length >= 2) {
   barChart(s, cmp, 0.6, 1.4, 6.6, 5.0, "성공 비율 (%)", METRICS_TURN, bestLabel);
   const n = resultTable(s, cmp, 7.4, 1.45, 5.3, [], METRICS_TURN, bestLabel);
@@ -596,16 +598,19 @@ s.addText("논의와 개선 방향", { placeholder: "title" });
   const H = heldout ? heldout.summary : {}, P = heldout ? heldout.paired || {} : {};
   const k = (a, m) => (H[a] ? `${H[a][m].k}` : "?");
   const pv = (x, m) => (P[x] ? `, p=${P[x][m].mcnemar_p.toFixed(3)}` : "");
-  const card1 = H["dpo_shaped_s31@024"]
-    ? `두 편집 평균 성공 ${kOf(H["dpo_shaped_s31@024"].turn_mean || H["dpo_shaped_s31@024"].first_strict)} · 첫 편집 정확 ${k("dpo_shaped_s31@024", "first_strict")}/96 으로 DPO 가 가장 높다${(() => { const d = P["dpo_shaped_s31@024:start"]; const g = d ? METRICS.filter(([m]) => d[m] && d[m].delta_pp > 0) : []; return g.length ? ` (RL 전 대비 ${g.map(([m, l]) => `${l} ${ppp(d[m])}`).join(", ")})` : ""; })()}. NFT · 부분 점수 ${k(bestSeed("nft_shaped_s31@024"), "first_strict")} (최고 seed), NFT · 성공 보상 ${k("nft_sparse_s31@024", "first_strict")}, AWR ${k("awr_shaped_lr5e-5_s31@024", "first_strict")} 개 (첫 편집 정확, /96).`
+  const repArms = ["dpo_shaped_s31@024", "nft_shaped_s31@024", "nft_sparse_s31@024", "awr_shaped_lr5e-5_s31@024"].map(fixedOf).filter((x) => H[x]);
+  const ranked = repArms.slice().sort((x, y) => score(y) - score(x));
+  const gain = (x) => { const d = P[`${x}:start`]; return d && d.turn_mean && d.turn_mean.delta_pp > 0 ? ` (RL 전 대비 ${ppp(d.turn_mean)})` : ""; };
+  const card1 = ranked.length
+    ? `두 편집 평균 성공: ` + ranked.map((x) => `${armLabel(x)} ${kOf(H[x].turn_mean || H[x].first_strict)}${x === ranked[0] || x === ranked[1] ? gain(x) : ""}`).join(", ") + "."
     : "96개 트레이 평가 대기 중.";
   const tp = ["nft_shaped_turn_s31@024:nft_shaped_s31@024", "nft_shaped_turn_s73@024:nft_shaped_s73@024"].filter((x) => P[x]);
   const turnTxt = tp.length ? " 턴별 점수: " + tp.map((x) => `seed ${x.match(/_s(\d+)@/)[1]} ${k(x.split(":")[1], "second_pass")} → ${k(x.split(":")[0], "second_pass")}/96 (${pp(P[x].second_pass)})`).join(", ") + "." : " → 턴별 점수 실험 (결과 ④).";
   const card2 = H["nft_shaped_s31@024"]
-    ? `두 번째 편집 성공은 모든 방법에서 낮았다 (/96): DPO ${k("dpo_shaped_s31@024", "second_pass")}, NFT · 부분 점수 ${k(bestSeed("nft_shaped_s31@024"), "second_pass")} (최고 seed), NFT · 성공 보상 ${k("nft_sparse_s31@024", "second_pass")} — NFT 의 성공은 대부분 첫 편집을 안 한 트레이.${turnTxt}`
+    ? `에피소드 점수 하나만 쓸 때 두 번째 편집은 모든 방법에서 낮았다 (/96): DPO ${k("dpo_shaped_s31@024", "second_pass")}, NFT · 부분 점수 ${k(bestSeed("nft_shaped_s31@024"), "second_pass")} (최고 seed), NFT · 성공 보상 ${k("nft_sparse_s31@024", "second_pass")} — NFT 의 성공은 대부분 첫 편집을 안 한 트레이.${turnTxt}`
     : "학습 중 두 번째 편집 성공은 4–9% 뿐 → 턴별 점수 실험 (결과 ④).";
   return [
-    ["방법 비교: DPO 가 가장 좋았다", card1],
+    [ranked.length >= 2 && ranked.slice(0, 2).every((x) => x.includes("_fix") || x.includes("_turn")) ? "방법 비교: 고친 DPO · NFT 가 가장 좋았다" : "방법 비교", card1],
     [tp.length && tp.every((x) => P[x].second_pass.delta_pp > 0) ? "두 번째 편집이 병목 → 턴별 점수로 크게 개선" : "두 번째 편집이 병목이다", card2],
     ["학습 중 점수 ≠ 저장된 모델의 점수", `NFT · 부분 점수의 학습 중 첫 편집 정확 24% 는 학습 전체 구간의 평균이었다. 저장된 모델은 마침 그림이 어긋나는 구간 (그 직후 시도 모양 OK 14/64) 에 있어 96개 트레이에서 ${k("nft_shaped_s31@024", "first_strict")}/96 → 모델은 따로 떼어 둔 트레이로 골라야 한다.`],
     ["한계와 다음에 해 볼 것", "GPU 가 많이 들어 오래 돌리지 못한 것이 아쉽다 — run 하나에 GPU 1장으로 1시간 반 넘게, 평가도 모델마다 수십 분. 다음: 더 긴 학습 · 여러 seed · 더 큰 group · 두 번째 편집 전용 학습 · Flow-GRPO 비교."],
