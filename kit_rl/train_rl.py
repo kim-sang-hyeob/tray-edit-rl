@@ -32,7 +32,12 @@ Credit (--credit)
            the second image only on whether it is a legal second edit of the model's
            own first image. Each turn has its own group advantage, so a good second
            edit after a failed first edit still counts. Foresight is still rewarded
-           in turn 1 through "both rows left". nft / awr only.
+           in turn 1 through "both rows left". For dpo the pairs are formed per turn:
+           turn 1 by its own score, turn 2 by whether the second edit is legal.
+
+Fix runs (--init_from, --broken_penalty, --max_rounds): continue from another run's
+adapter (also the KL / DPO reference), subtract a penalty when the first image fails
+the shape / tray check, and stop after a fixed number of rounds.
 """
 import argparse
 import json
@@ -58,6 +63,22 @@ from variants import setup_policy  # noqa: E402
 
 RUNS = HERE / "runs"
 ROWS_OF = ((0, 1, 2), (3, 4, 5))
+
+
+def adapter_file(arm):
+    """LoRA file of RUN or RUN@ROUND (a per-epoch milestone or the final adapter)."""
+    name, _, rounds = arm.partition("@")
+    d = RUNS / name
+    if rounds:
+        m = d / "checkpoints" / f"round{int(rounds):03d}"
+        if (m / "complete.json").is_file():
+            d = m
+        elif json.loads((d / "complete.json").read_text())["rounds"] != int(rounds):
+            raise ValueError(f"{arm}: no adapter saved at that round")
+    f = d / "pytorch_lora_weights.safetensors"
+    if not f.is_file():
+        raise FileNotFoundError(f)
+    return f
 
 
 # ----------------------------------------------------------------------------- reward
@@ -214,15 +235,20 @@ def run(args):
     order = list(range(len(rows)))
     random.Random(base.seed_for("two-turn-order-v1", args.seed)).shuffle(order)
     plan = [(e, i) for e in range(args.epochs) for i in order]
+    if args.max_rounds:
+        plan = plan[:args.max_rounds]
 
     name = args.name or f"{args.method}_{args.reward}_s{args.seed}"
     folder = RUNS / name
     folder.mkdir(parents=True, exist_ok=True)
-    if args.credit == "turn" and args.method == "dpo":
-        raise ValueError("--credit turn is implemented for nft and awr only")
     config = {k: v for k, v in vars(args).items()}
     if config["credit"] == "episode":
         config.pop("credit")                 # keeps configs of the original runs unchanged
+    for k, default in (("init_from", None), ("broken_penalty", 0.0), ("max_rounds", None)):
+        if config[k] == default:
+            config.pop(k)                    # likewise for the options added for the fix runs
+    if args.init_from:
+        config["init_sha"] = base.sha(adapter_file(args.init_from))
     config.update(name=name, start="warmstart common LoRA", start_sha=ex.COMMON_SHA, rounds=len(plan),
                   board_order=[rows[i]["key"] for i in order], solver_steps=base.SOLVER_STEPS,
                   nft_beta=base.BETA, nft_adv_clip=base.ADV_CLIP, nft_kl=base.KL)
@@ -249,6 +275,13 @@ def run(args):
     base.save_json(cfile, config)
 
     start = {k.removeprefix("transformer."): v for k, v in base.load_file(str(ex.COMMON)).items()}
+    if args.init_from:
+        # continue from another run's adapter: default / old / ref all start from it, so the KL (nft)
+        # and the reference policy (dpo) are relative to that adapter, not to the warm start
+        init = {k.removeprefix("transformer."): v for k, v in base.load_file(str(adapter_file(args.init_from))).items()}
+        if set(init) != set(start) or any(init[k].shape != start[k].shape for k in start):
+            raise ValueError("init_from adapter does not match the warm-start LoRA layout")
+        start = init
     torch.manual_seed(args.seed)
     texts = ex.state(ex.CACHE / "text.pt")
     pipe, net, named, opt = setup_policy(True, texts, start)      # default / old / ref all = start
@@ -278,9 +311,13 @@ def run(args):
         batch = collect(pipe, folder / "rollouts" / f"e{e}" / row["key"], row, ex.source_image(row), embeds,
                         tag, args.group)
         eps = batch["episodes"]
-        r = np.array([ep[args.reward] for ep in eps], dtype=float)
+        # broken first image (shape / tray check failed): an explicit penalty so that it scores below
+        # an intact image with the wrong number of changes (both are 0 otherwise)
+        pen = args.broken_penalty * np.array([0.0 if ep["geometry_ok"] else 1.0 for ep in eps])
+        r = np.array([ep[args.reward] for ep in eps], dtype=float) - pen
         if args.credit == "turn":
             per_turn = np.array([[ep[f"turn1_{args.reward}"] for ep in eps], [ep["turn2"] for ep in eps]], dtype=float)
+            per_turn[0] -= pen
         else:
             per_turn = np.stack([r, r])
         live = [t for t in range(2) if per_turn[t].std() > 0]      # turns whose group has a signal
@@ -296,7 +333,16 @@ def run(args):
                 adv[t] = (per_turn[t] - per_turn[t].mean()) / (per_turn[t].std() + 1e-4)
             note["advantages"] = adv.tolist() if args.credit == "turn" else adv[0].tolist()
             rng = random.Random(base.seed_for("kitrl-minibatch", tag, row["key"]))
-            if args.method == "dpo":
+            if args.method == "dpo" and args.credit == "turn":
+                # per-turn preference pairs: turn 1 ranked by its own score, turn 2 by whether the
+                # second edit is legal on the model's own first image
+                units = []
+                for t in live:
+                    rt = per_turn[t]
+                    rank = np.argsort(-rt, kind="stable")
+                    units += [(t, (int(rank[j]), int(rank[-1 - j]))) for j in range(args.group // 2)
+                              if rt[rank[j]] > rt[rank[-1 - j]]]
+            elif args.method == "dpo":
                 rank = np.argsort(-r, kind="stable")
                 units = [(t, (int(rank[j]), int(rank[-1 - j]))) for j in range(args.group // 2)
                          if r[rank[j]] > r[rank[-1 - j]] for t in range(2)]
@@ -370,6 +416,11 @@ if __name__ == "__main__":
     ap.add_argument("--updates_per_round", type=int, default=2)
     ap.add_argument("--dpo_beta", type=float, default=1000.0)
     ap.add_argument("--credit", choices=["episode", "turn"], default="episode",
-                    help="episode: one advantage for both turns; turn: separate per-turn scores (nft/awr)")
+                    help="episode: one advantage for both turns; turn: separate per-turn scores")
+    ap.add_argument("--init_from", default=None,
+                    help="continue from another run's adapter, RUN or RUN@ROUND (also the KL / DPO reference)")
+    ap.add_argument("--max_rounds", type=int, default=None, help="stop after this many rounds")
+    ap.add_argument("--broken_penalty", type=float, default=0.0,
+                    help="subtract this from the reward of an episode whose first image fails the shape / tray check")
     ap.add_argument("--name", default=None)
     run(ap.parse_args())

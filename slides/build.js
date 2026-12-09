@@ -35,6 +35,8 @@ const METHOD = {
   "awr_shaped_lr5e-5": { label: "AWR · 부분 점수 (lr 5e-5)", color: "8E5CC2" },
   awr_shaped: { label: "AWR · 부분 점수 (lr 2e-4)", color: "5F6673" },
   nft_shaped_turn: { label: "NFT · 턴별 점수", color: "CE3B39" },
+  dpo_fix: { label: "DPO 수정판", color: "1B5E3A", base: 24 },
+  nft_fix: { label: "NFT 수정판", color: "173F73", base: 48 },
 };
 const parseArm = (a) => {
   const [name, r] = a.split("@");
@@ -46,7 +48,8 @@ const armLabel = (a, opts = {}) => {
   const p = parseArm(a);
   let s = (METHOD[p.method] || { label: p.method }).label;
   if (opts.seed !== false && p.seed && p.seed !== 31) s += ` · seed ${p.seed}`;
-  if (opts.rounds !== false && p.rounds) s += ` · ${p.rounds} round`;
+  const base = (METHOD[p.method] || {}).base;
+  if (opts.rounds !== false && p.rounds) s += base ? ` · ${base}+${p.rounds} round` : ` · ${p.rounds} round`;
   return s;
 };
 const armColor = (a) => (a === "start" ? "8A919C" : (METHOD[parseArm(a).method] || { color: "2267B9" }).color);
@@ -372,7 +375,7 @@ pres.addSection({ title: "결과" });
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "결과" });
 s.addText("결과 ① 학습 중 점수", { placeholder: "title" });
 if (progress && Object.keys(progress).length) {
-  const runs = Object.keys(progress).filter((r) => parseArm(r).seed === 31).sort();
+  const runs = Object.keys(progress).filter((r) => parseArm(r).seed === 31 && !r.includes("_fix")).sort();
   const maxLen = Math.max(...runs.map((r) => progress[r].length));
   const labels = Array.from({ length: maxLen }, (_, i) => String(i + 1));
   const smooth = (arr, k = 4) => arr.map((_, i) => { const w = arr.slice(Math.max(0, i - k + 1), i + 1); return w.reduce((a, b) => a + b, 0) / w.length; });
@@ -402,6 +405,31 @@ if (cmp.length >= 2) {
   }
 } else {
   waiting(s, 0.6, 1.5, 12.1, 5.2, "RL 전 모델과 각 방법 (24 round) 의 96개 트레이 성공 비율과 95% 신뢰구간");
+}
+
+// ================================================================== 13b. failure types
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "결과" });
+s.addText("왜 첫 편집이 안 늘었나 — 실패 유형 (96개 트레이)", { placeholder: "title" });
+if (heldout && heldout.per_tray) {
+  const kOfKey = (key) => (key.split("_")[2] === "4" ? 2 : 3);            // 4 donors → paint 2, 5 donors → paint 3
+  const broken = (t) => t.first_failures.some((f) => /^slot_\d_geometry$|^tray_changed$/.test(f));
+  const fArms = ["start", "dpo_shaped_s31@024", "nft_shaped_s31@024", "nft_sparse_s31@024", "awr_shaped_lr5e-5_s31@024"].filter((a) => heldout.per_tray[a]);
+  const rows = [["모델", "개수 맞게 바꿈", "너무 많이 바꿈", "너무 적게 바꿈", "토큰·트레이 모양 어긋남", "첫 편집 정확"]];
+  fArms.forEach((a) => {
+    const T = Object.entries(heldout.per_tray[a]);
+    const n = (f) => T.filter(([k, t]) => f(k, t)).length;
+    rows.push([armLabel(a, { rounds: false }), n((k, t) => t.changed === kOfKey(k)), n((k, t) => t.changed > kOfKey(k)), n((k, t) => t.changed < kOfKey(k)), n((k, t) => broken(t)), n((k, t) => t.first_strict)]);
+  });
+  table(s, rows.map((r, i) => (i ? r.map(String) : r)), { x: 0.6, y: 1.4, w: 12.1, colW: [3.1, 1.8, 1.8, 1.8, 2.0, 1.6], fontSize: 13, rowH: 0.48 });
+  const yb = 1.5 + 0.48 * rows.length + 0.2;
+  body(s, 0.6, yb, 12.1, 6.9 - yb, [
+    "RL 전 모델의 문제는 '너무 많이 바꿈' — 2개 (또는 3개) 만 바꾸라는데 4–5개를 다 바꾼다",
+    "DPO 는 이걸 고쳤다: 개수를 맞춘 트레이가 늘고 그림은 그대로 → 첫 편집 정확이 오른 유일한 방법",
+    "NFT 는 개수는 배웠지만 토큰이 커지고 트레이가 바뀌는 그림을 그렸다 — 24 round 저장 직후 학습 중 시도도 모양 OK 14/64 (그 전 57–64), 33 round 부터 회복",
+    "AWR 은 오히려 더 많이 바꾸고 색 오류가 늘었다 · 채점기 점검: 원본 120장을 120/120 정확히 읽음 (색 판정은 느슨, 모양 판정은 엄격)",
+  ], 14);
+} else {
+  waiting(s, 0.6, 1.5, 12.1, 5.2, "모델별 실패 유형 (개수 · 모양)");
 }
 
 // ================================================================== 14. results: longer training & seed
@@ -505,6 +533,34 @@ if (pairsDone.length) {
   waiting(s, 0.6, 1.5, 12.1, 5.2, "턴별 점수 run (seed 31 · 73) 학습 · 96개 트레이 평가 진행 중");
 }
 
+// ================================================================== 15c. final fix runs
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "결과" });
+s.addText("마지막 실험: 실패 분석으로 고친 DPO · NFT (+8 round)", { placeholder: "title" });
+const fixArms = ["start", "dpo_shaped_s31@024", "dpo_fix_s31@008", "nft_shaped_s31@048", "nft_fix_s31@008"];
+const fixDone = heldout ? fixArms.filter((a) => heldout.summary[a]) : [];
+[["턴별 선호쌍", "첫 그림은 첫 편집 점수로, 두 번째 그림은 '두 번째 편집이 맞았나' 로 따로 비교 (DPO · NFT)"],
+ ["깨진 그림 감점 −0.25", "모양이 어긋난 첫 그림이 '너무 많이 바꾼' 그림보다 낮은 점수를 받도록"],
+ ["학습된 모델에서 이어 학습", "DPO 24 round · NFT 48 round 에서 출발, 기준 (KL · DPO reference) 도 그 모델"]].forEach(([h, t], i) => {
+  const y = 1.45 + i * 1.12;
+  card(s, 0.6, y, 4.6, 1.0);
+  heading(s, 0.85, y + 0.08, 4.2, h, C.text1, 15);
+  para(s, 0.85, y + 0.45, 4.2, 0.55, t, 11.5);
+});
+if (fixDone.some((a) => a.includes("_fix"))) {
+  barChart(s, fixDone, 5.5, 1.35, 7.3, 3.6, "처음 보는 96개 트레이 (%)", METRICS_TURN);
+  const P = heldout.paired || {};
+  const lines = fixDone.filter((a) => a.includes("_fix")).map((a) => {
+    const vsStart = P[`${a}:start`], before = a.startsWith("dpo") ? "dpo_shaped_s31@024" : "nft_shaped_s31@048", vsBefore = P[`${a}:${before}`];
+    const parts = [];
+    if (vsStart) parts.push(`RL 전 대비 첫 편집 ${pp(vsStart.first_strict)}, 두 번째 편집 ${pp(vsStart.second_pass)}`);
+    if (vsBefore) parts.push(`수정 전 대비 두 번째 편집 ${pp(vsBefore.second_pass)}`);
+    return `${armLabel(a)}: ${parts.join(" · ")}`;
+  });
+  para(s, 0.6, 5.05, 12.1, 1.8, lines.join("\n") + "\n(같은 트레이끼리 짝지은 차이, 95% 구간)", 13, C.text1);
+} else {
+  waiting(s, 5.5, 1.45, 7.2, 5.2, "DPO 수정판 · NFT 수정판 (각 +8 round) 의 96개 트레이 평가 — 목표: 첫 편집은 RL 전보다 높게, 두 번째 편집은 RL 전 수준");
+}
+
 // ================================================================== 15. discussion
 pres.addSection({ title: "논의" });
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "논의" });
@@ -524,7 +580,7 @@ s.addText("논의와 개선 방향", { placeholder: "title" });
   return [
     ["방법 비교: 첫 편집은 DPO 만 늘었고, 두 주문 모두 성공은 아무도 못 늘렸다", card1],
     ["두 번째 편집이 병목이다", card2],
-    ["학습 중 점수 ≠ 처음 보는 트레이 점수", `NFT · 부분 점수는 학습 중 첫 편집 정확이 24% (1–24 round) 였지만 96개 트레이에서는 ${k("nft_shaped_s31@024", "first_strict")}/96. round 마다 트레이 1개 · 8번 시도라 흔들림이 크다 → 모델은 따로 떼어 둔 트레이로 골라야 한다.`],
+    ["학습 중 점수 ≠ 저장된 모델의 점수", `NFT · 부분 점수의 학습 중 첫 편집 정확 24% 는 1–24 round 평균이었다. 저장된 24 round 모델은 마침 그림이 어긋나는 구간 (다음 8 round 모양 OK 14/64) 에 있어 96개 트레이에서 ${k("nft_shaped_s31@024", "first_strict")}/96 → 모델은 따로 떼어 둔 트레이로 골라야 한다.`],
     ["다음에 해 볼 것", "자기 첫 이미지에서 시작하는 두 번째 편집 전용 학습 · 더 큰 group · 여러 seed · 학습 중 held-out 으로 checkpoint 선택 · Flow-GRPO 와 직접 비교."],
   ];
 })()).forEach(([h, t], i) => {
