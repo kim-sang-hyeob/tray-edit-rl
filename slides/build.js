@@ -221,7 +221,7 @@ const rlArms = heldout ? Object.keys(heldout.summary).filter((a) => a !== "start
 const topBy = (k) => rlArms.slice().sort((a, b) => heldout.summary[b][k].k - heldout.summary[a][k].k)[0];
 const pp = (d) => `${d.delta_pp >= 0 ? "+" : ""}${d.delta_pp.toFixed(1)}%p ${ci(d.ci95_pp)}`;
 const pOf = (d) => (d.mcnemar_p !== undefined ? d.mcnemar_p : d.perm_p);
-const ppp = (d) => `${pp(d)}${pOf(d) !== undefined ? `, p=${pOf(d).toFixed(3)}` : ""}`;
+const ppp = (d) => `${pp(d)}${pOf(d) !== undefined ? (pOf(d) < 0.001 ? ", p<0.001" : `, p=${pOf(d).toFixed(3)}`) : ""}`;
 let resultText = "학습·평가 진행 중";
 if (st && rlArms.length) {
   const tm = rlArms.filter((a) => heldout.summary[a].turn_mean).sort((a, b) => heldout.summary[b].turn_mean.mean - heldout.summary[a].turn_mean.mean)[0];
@@ -230,7 +230,8 @@ if (st && rlArms.length) {
   const vs = (a, k, d) => (ahead(a, k) ? ` (RL 전 ${kOf(st[k])}${d ? `, ${pp(d)}` : ""})` : " (RL 방법 중 최고)");
   resultText = (tm ? `두 편집 평균 성공: ${armLabel(tm)} ${kOf(heldout.summary[tm].turn_mean)}${vs(tm, "turn_mean", dt)}\n` : "")
     + `첫 편집 정확: ${armLabel(f)} ${kOf(heldout.summary[f].first_strict)}${vs(f, "first_strict", df)}\n`
-    + `두 번째 편집이 병목 → 턴별 점수로 개선`;
+    + (() => { const T = "nft_shaped_turn_s31@024", E = "nft_shaped_s31@024", d = (P0[`${T}:${E}`] || {}).second_pass;
+      return heldout.summary[T] && d ? `두 번째 편집이 병목 → 턴별 점수로 ${kOf(heldout.summary[E].second_pass)} → ${kOf(heldout.summary[T].second_pass)} (${pp(d)})` : "두 번째 편집이 병목 → 턴별 점수로 개선"; })();
 }
 [
   ["문제", C.accent2, "다음 주문을 대비해서 첫 편집을 해야 하는 2턴 이미지 편집"],
@@ -605,7 +606,7 @@ s.addText("논의와 개선 방향", { placeholder: "title" });
     : "학습 중 두 번째 편집 성공은 4–9% 뿐 → 턴별 점수 실험 (결과 ④).";
   return [
     ["방법 비교: DPO 가 가장 좋았다", card1],
-    ["두 번째 편집이 병목이다", card2],
+    [tp.length && tp.every((x) => P[x].second_pass.delta_pp > 0) ? "두 번째 편집이 병목 → 턴별 점수로 크게 개선" : "두 번째 편집이 병목이다", card2],
     ["학습 중 점수 ≠ 저장된 모델의 점수", `NFT · 부분 점수의 학습 중 첫 편집 정확 24% 는 학습 전체 구간의 평균이었다. 저장된 모델은 마침 그림이 어긋나는 구간 (그 직후 시도 모양 OK 14/64) 에 있어 96개 트레이에서 ${k("nft_shaped_s31@024", "first_strict")}/96 → 모델은 따로 떼어 둔 트레이로 골라야 한다.`],
     ["한계와 다음에 해 볼 것", "GPU 가 많이 들어 오래 돌리지 못한 것이 아쉽다 — run 하나에 GPU 1장으로 1시간 반 넘게, 평가도 모델마다 수십 분. 다음: 더 긴 학습 · 여러 seed · 더 큰 group · 두 번째 편집 전용 학습 · Flow-GRPO 비교."],
   ];

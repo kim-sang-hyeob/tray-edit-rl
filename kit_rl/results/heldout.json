@@ -57,6 +57,62 @@
     ]
    }
   },
+  "dpo_fix_s31@008": {
+   "first_strict": {
+    "k": 33,
+    "n": 96,
+    "percent": 34.38,
+    "wilson95": [
+     25.64,
+     44.31
+    ]
+   },
+   "first_and_both": {
+    "k": 20,
+    "n": 96,
+    "percent": 20.83,
+    "wilson95": [
+     13.91,
+     30.0
+    ]
+   },
+   "episode": {
+    "k": 4,
+    "n": 96,
+    "percent": 4.17,
+    "wilson95": [
+     1.63,
+     10.23
+    ]
+   },
+   "second_pass": {
+    "k": 10,
+    "n": 96,
+    "percent": 10.42,
+    "wilson95": [
+     5.76,
+     18.12
+    ]
+   },
+   "episode_given_setup": {
+    "k": 2,
+    "n": 20,
+    "percent": 10.0,
+    "wilson95": [
+     2.79,
+     30.1
+    ]
+   },
+   "turn_mean": {
+    "mean": 0.224,
+    "percent": 22.4,
+    "n": 96,
+    "ci95": [
+     16.67,
+     28.12
+    ]
+   }
+  },
   "dpo_shaped_s31@024": {
    "first_strict": {
     "k": 25,
@@ -225,6 +281,62 @@
     ]
    }
   },
+  "nft_shaped_turn_s31@024": {
+   "first_strict": {
+    "k": 27,
+    "n": 96,
+    "percent": 28.12,
+    "wilson95": [
+     20.11,
+     37.83
+    ]
+   },
+   "first_and_both": {
+    "k": 12,
+    "n": 96,
+    "percent": 12.5,
+    "wilson95": [
+     7.3,
+     20.59
+    ]
+   },
+   "episode": {
+    "k": 5,
+    "n": 96,
+    "percent": 5.21,
+    "wilson95": [
+     2.24,
+     11.62
+    ]
+   },
+   "second_pass": {
+    "k": 17,
+    "n": 96,
+    "percent": 17.71,
+    "wilson95": [
+     11.36,
+     26.54
+    ]
+   },
+   "episode_given_setup": {
+    "k": 3,
+    "n": 12,
+    "percent": 25.0,
+    "wilson95": [
+     8.89,
+     53.23
+    ]
+   },
+   "turn_mean": {
+    "mean": 0.2292,
+    "percent": 22.92,
+    "n": 96,
+    "ci95": [
+     17.19,
+     29.17
+    ]
+   }
+  },
   "nft_sparse_s31@024": {
    "first_strict": {
     "k": 2,
@@ -389,6 +501,56 @@
     "perm_p": 0.0001
    }
   },
+  "dpo_fix_s31@008:start": {
+   "first_strict": {
+    "delta_pp": 26.04,
+    "ci95_pp": [
+     15.62,
+     36.46
+    ],
+    "a_only": 29,
+    "b_only": 4,
+    "mcnemar_p": 1.0928604751825333e-05
+   },
+   "first_and_both": {
+    "delta_pp": 13.54,
+    "ci95_pp": [
+     5.21,
+     22.92
+    ],
+    "a_only": 17,
+    "b_only": 4,
+    "mcnemar_p": 0.007197380065917969
+   },
+   "episode": {
+    "delta_pp": 2.08,
+    "ci95_pp": [
+     -2.08,
+     6.25
+    ],
+    "a_only": 3,
+    "b_only": 1,
+    "mcnemar_p": 0.625
+   },
+   "second_pass": {
+    "delta_pp": 2.08,
+    "ci95_pp": [
+     -4.17,
+     8.33
+    ],
+    "a_only": 6,
+    "b_only": 4,
+    "mcnemar_p": 0.75390625
+   },
+   "turn_mean": {
+    "delta_pp": 14.06,
+    "ci95_pp": [
+     7.81,
+     19.79
+    ],
+    "perm_p": 0.0
+   }
+  },
   "dpo_shaped_s31@024:start": {
    "first_strict": {
     "delta_pp": 17.71,
@@ -539,6 +701,56 @@
     "perm_p": 0.7247
    }
   },
+  "nft_shaped_turn_s31@024:start": {
+   "first_strict": {
+    "delta_pp": 19.79,
+    "ci95_pp": [
+     9.38,
+     30.21
+    ],
+    "a_only": 25,
+    "b_only": 6,
+    "mcnemar_p": 0.0008779102936387062
+   },
+   "first_and_both": {
+    "delta_pp": 5.21,
+    "ci95_pp": [
+     -3.12,
+     13.54
+    ],
+    "a_only": 11,
+    "b_only": 6,
+    "mcnemar_p": 0.332305908203125
+   },
+   "episode": {
+    "delta_pp": 3.12,
+    "ci95_pp": [
+     -2.08,
+     8.33
+    ],
+    "a_only": 5,
+    "b_only": 2,
+    "mcnemar_p": 0.453125
+   },
+   "second_pass": {
+    "delta_pp": 9.38,
+    "ci95_pp": [
+     1.04,
+     17.71
+    ],
+    "a_only": 13,
+    "b_only": 4,
+    "mcnemar_p": 0.049041748046875
+   },
+   "turn_mean": {
+    "delta_pp": 14.58,
+    "ci95_pp": [
+     8.33,
+     20.83
+    ],
+    "perm_p": 0.0001
+   }
+  },
   "nft_sparse_s31@024:start": {
    "first_strict": {
     "delta_pp": -6.25,
@@ -587,6 +799,106 @@
      2.08
     ],
     "perm_p": 0.4033
+   }
+  },
+  "nft_shaped_turn_s31@024:nft_shaped_s31@024": {
+   "first_strict": {
+    "delta_pp": 21.88,
+    "ci95_pp": [
+     11.46,
+     32.29
+    ],
+    "a_only": 25,
+    "b_only": 4,
+    "mcnemar_p": 0.00010371580719947815
+   },
+   "first_and_both": {
+    "delta_pp": 10.42,
+    "ci95_pp": [
+     4.17,
+     17.71
+    ],
+    "a_only": 11,
+    "b_only": 1,
+    "mcnemar_p": 0.00634765625
+   },
+   "episode": {
+    "delta_pp": 5.21,
+    "ci95_pp": [
+     1.04,
+     10.42
+    ],
+    "a_only": 5,
+    "b_only": 0,
+    "mcnemar_p": 0.0625
+   },
+   "second_pass": {
+    "delta_pp": 17.71,
+    "ci95_pp": [
+     10.42,
+     26.04
+    ],
+    "a_only": 17,
+    "b_only": 0,
+    "mcnemar_p": 1.52587890625e-05
+   },
+   "turn_mean": {
+    "delta_pp": 19.79,
+    "ci95_pp": [
+     13.54,
+     26.04
+    ],
+    "perm_p": 0.0
+   }
+  },
+  "dpo_fix_s31@008:dpo_shaped_s31@024": {
+   "first_strict": {
+    "delta_pp": 8.33,
+    "ci95_pp": [
+     -3.12,
+     19.79
+    ],
+    "a_only": 20,
+    "b_only": 12,
+    "mcnemar_p": 0.21532714972272515
+   },
+   "first_and_both": {
+    "delta_pp": 8.33,
+    "ci95_pp": [
+     1.04,
+     15.62
+    ],
+    "a_only": 11,
+    "b_only": 3,
+    "mcnemar_p": 0.057373046875
+   },
+   "episode": {
+    "delta_pp": 4.17,
+    "ci95_pp": [
+     1.04,
+     8.33
+    ],
+    "a_only": 4,
+    "b_only": 0,
+    "mcnemar_p": 0.125
+   },
+   "second_pass": {
+    "delta_pp": 8.33,
+    "ci95_pp": [
+     3.12,
+     14.58
+    ],
+    "a_only": 8,
+    "b_only": 0,
+    "mcnemar_p": 0.0078125
+   },
+   "turn_mean": {
+    "delta_pp": 8.33,
+    "ci95_pp": [
+     2.08,
+     14.58
+    ],
+    "perm_p": 0.0141
    }
   }
  },
@@ -2550,6 +2862,1484 @@
      "wrong_number_changed"
     ],
     "changed": 5
+   }
+  },
+  "dpo_fix_s31@008": {
+   "test2_4_5_01": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 4
+   },
+   "test2_4_5_03": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": true,
+    "episode": false,
+    "first_failures": [],
+    "changed": 3
+   },
+   "test2_4_5_04": {
+    "first_strict": false,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 4
+   },
+   "test2_5_4_07": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "extra_outside_slots",
+     "unauthorized_color_change",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_2_5_06": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_1_4_07": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "slot_1_geometry",
+     "slot_1_unknown_color",
+     "extra_outside_slots",
+     "unauthorized_color_change",
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_1_5_05": {
+    "first_strict": true,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": false,
+    "episode": true,
+    "first_failures": [],
+    "changed": 3
+   },
+   "test2_3_4_03": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "unauthorized_color_change"
+    ],
+    "changed": 2
+   },
+   "test2_3_4_00": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_1_4_03": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_3_5_06": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_0_4_04": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "extra_outside_slots"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "slot_0_geometry"
+    ],
+    "changed": 2
+   },
+   "test2_0_4_06": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "extra_outside_slots",
+     "wrong_number_changed",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 3
+   },
+   "test2_4_5_06": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [],
+    "changed": 3
+   },
+   "test2_1_4_02": {
+    "first_strict": false,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_0_5_07": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": true,
+    "episode": false,
+    "first_failures": [],
+    "changed": 3
+   },
+   "test2_5_4_02": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_3_5_03": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_4_5_00": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_1_4_04": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_5_5_03": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_3_4_07": {
+    "first_strict": false,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_1_5_02": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "extra_outside_slots"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [],
+    "changed": 3
+   },
+   "test2_5_5_05": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_4_5_02": {
+    "first_strict": true,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": true,
+    "episode": true,
+    "first_failures": [],
+    "changed": 3
+   },
+   "test2_1_5_06": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "unauthorized_color_change",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [],
+    "changed": 3
+   },
+   "test2_0_5_03": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": true,
+    "episode": false,
+    "first_failures": [],
+    "changed": 3
+   },
+   "test2_1_5_07": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_1_4_05": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_1_unknown_color",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots",
+     "unauthorized_color_change",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "unauthorized_color_change",
+     "wrong_number_changed"
+    ],
+    "changed": 3
+   },
+   "test2_4_4_07": {
+    "first_strict": false,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_3_5_05": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_3_4_01": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_0_4_01": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "extra_outside_slots",
+     "wrong_number_changed",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 3
+   },
+   "test2_2_4_01": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_3_5_01": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "unauthorized_color_change",
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_4_4_03": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": true,
+    "episode": false,
+    "first_failures": [],
+    "changed": 2
+   },
+   "test2_5_5_01": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_2_4_07": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": true,
+    "episode": false,
+    "first_failures": [],
+    "changed": 2
+   },
+   "test2_4_5_05": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 5
+   },
+   "test2_2_5_01": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_4_4_01": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": true,
+    "episode": false,
+    "first_failures": [],
+    "changed": 2
+   },
+   "test2_0_5_02": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": true,
+    "episode": false,
+    "first_failures": [],
+    "changed": 3
+   },
+   "test2_5_4_06": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "unauthorized_color_change",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots"
+    ],
+    "first_and_both": true,
+    "episode": false,
+    "first_failures": [],
+    "changed": 2
+   },
+   "test2_5_4_05": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_3_5_00": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_2_4_05": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [],
+    "changed": 2
+   },
+   "test2_3_4_06": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_4_geometry",
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_2_5_02": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": true,
+    "episode": false,
+    "first_failures": [],
+    "changed": 3
+   },
+   "test2_3_4_04": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "extra_outside_slots",
+     "wrong_number_changed",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "unauthorized_color_change",
+     "wrong_number_changed"
+    ],
+    "changed": 3
+   },
+   "test2_5_4_00": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "unauthorized_color_change",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_2_4_00": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [],
+    "changed": 2
+   },
+   "test2_5_4_01": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "unauthorized_color_change",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 3
+   },
+   "test2_0_5_05": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 4
+   },
+   "test2_5_5_06": {
+    "first_strict": false,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_3_4_02": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": true,
+    "episode": false,
+    "first_failures": [],
+    "changed": 2
+   },
+   "test2_1_5_03": {
+    "first_strict": false,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_4_4_02": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_0_4_03": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "extra_outside_slots",
+     "wrong_number_changed",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [],
+    "changed": 2
+   },
+   "test2_1_5_04": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_2_5_05": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots",
+     "wrong_number_changed",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [],
+    "changed": 3
+   },
+   "test2_1_5_00": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": true,
+    "episode": false,
+    "first_failures": [],
+    "changed": 3
+   },
+   "test2_1_4_06": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_2_5_03": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots"
+    ],
+    "first_and_both": true,
+    "episode": false,
+    "first_failures": [],
+    "changed": 3
+   },
+   "test2_2_4_06": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_2_unknown_color",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots",
+     "unauthorized_color_change",
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [],
+    "changed": 2
+   },
+   "test2_3_4_05": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_2_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_2_4_02": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": true,
+    "episode": false,
+    "first_failures": [],
+    "changed": 2
+   },
+   "test2_0_5_04": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 4
+   },
+   "test2_0_5_06": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": true,
+    "episode": false,
+    "first_failures": [],
+    "changed": 3
+   },
+   "test2_4_4_06": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_1_4_01": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_2_5_07": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [],
+    "changed": 3
+   },
+   "test2_4_5_07": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots",
+     "wrong_number_changed",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 4
+   },
+   "test2_0_4_00": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": true,
+    "episode": false,
+    "first_failures": [],
+    "changed": 2
+   },
+   "test2_2_5_00": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_1_unknown_color",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots",
+     "unauthorized_color_change",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [],
+    "changed": 3
+   },
+   "test2_2_4_03": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [],
+    "changed": 2
+   },
+   "test2_2_5_04": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_5_4_04": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_4_4_04": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "slot_3_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots",
+     "unauthorized_color_change",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 3
+   },
+   "test2_1_4_00": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_4_4_05": {
+    "first_strict": true,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": true,
+    "episode": true,
+    "first_failures": [],
+    "changed": 2
+   },
+   "test2_5_5_02": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": true,
+    "episode": false,
+    "first_failures": [],
+    "changed": 3
+   },
+   "test2_3_5_04": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "unauthorized_color_change",
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_5_5_00": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_3_5_02": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_4_4_00": {
+    "first_strict": true,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": false,
+    "episode": true,
+    "first_failures": [],
+    "changed": 2
+   },
+   "test2_0_5_00": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": true,
+    "episode": false,
+    "first_failures": [],
+    "changed": 3
+   },
+   "test2_5_5_07": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_0_5_01": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots",
+     "wrong_number_changed",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 4
+   },
+   "test2_3_5_07": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "unauthorized_color_change",
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_2_4_04": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": true,
+    "episode": false,
+    "first_failures": [],
+    "changed": 2
+   },
+   "test2_5_4_03": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_0_4_07": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "unauthorized_color_change"
+    ],
+    "changed": 2
+   },
+   "test2_0_4_05": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 3
+   },
+   "test2_0_4_02": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "extra_outside_slots"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_5_5_04": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "unauthorized_color_change",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 4
+   },
+   "test2_1_5_01": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "slot_1_geometry",
+     "slot_2_geometry",
+     "slot_3_geometry",
+     "slot_4_geometry",
+     "slot_5_geometry",
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
    }
   },
   "dpo_shaped_s31@024": {
@@ -7687,6 +9477,1292 @@
      "wrong_number_changed"
     ],
     "changed": 0
+   }
+  },
+  "nft_shaped_turn_s31@024": {
+   "test2_4_5_01": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "unauthorized_color_change",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 4
+   },
+   "test2_4_5_03": {
+    "first_strict": false,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_4_5_04": {
+    "first_strict": true,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": true,
+    "episode": true,
+    "first_failures": [],
+    "changed": 3
+   },
+   "test2_5_4_07": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [],
+    "changed": 2
+   },
+   "test2_2_5_06": {
+    "first_strict": false,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_1_4_07": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_geometry",
+     "extra_outside_slots",
+     "unauthorized_color_change",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 3
+   },
+   "test2_1_5_05": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_unknown_color",
+     "slot_1_unknown_color",
+     "slot_2_unknown_color",
+     "extra_outside_slots",
+     "unauthorized_color_change",
+     "changed_outside_eligible_slots"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [],
+    "changed": 3
+   },
+   "test2_3_4_03": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "extra_outside_slots",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "unauthorized_color_change"
+    ],
+    "changed": 2
+   },
+   "test2_3_4_00": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [],
+    "changed": 2
+   },
+   "test2_1_4_03": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [],
+    "changed": 2
+   },
+   "test2_3_5_06": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "extra_outside_slots"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 4
+   },
+   "test2_0_4_04": {
+    "first_strict": false,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "slot_0_geometry",
+     "slot_4_geometry",
+     "extra_outside_slots",
+     "unauthorized_color_change",
+     "wrong_number_changed"
+    ],
+    "changed": 3
+   },
+   "test2_0_4_06": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "unauthorized_color_change",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "unauthorized_color_change"
+    ],
+    "changed": 2
+   },
+   "test2_4_5_06": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "unauthorized_color_change",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_1_4_02": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "unauthorized_color_change",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 3
+   },
+   "test2_0_5_07": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_5_4_02": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "tray_changed",
+     "wrong_number_changed",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [],
+    "changed": 2
+   },
+   "test2_3_5_03": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "extra_outside_slots",
+     "unauthorized_color_change",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 5
+   },
+   "test2_4_5_00": {
+    "first_strict": false,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_1_4_04": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "extra_outside_slots"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_5_5_03": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 5
+   },
+   "test2_3_4_07": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 4
+   },
+   "test2_1_5_02": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "extra_outside_slots",
+     "unauthorized_color_change",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 5
+   },
+   "test2_5_5_05": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 5
+   },
+   "test2_4_5_02": {
+    "first_strict": true,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": true,
+    "episode": true,
+    "first_failures": [],
+    "changed": 3
+   },
+   "test2_1_5_06": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "unauthorized_color_change",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 4
+   },
+   "test2_0_5_03": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "unauthorized_color_change",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "unauthorized_color_change"
+    ],
+    "changed": 3
+   },
+   "test2_1_5_07": {
+    "first_strict": false,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_1_4_05": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "slot_1_geometry",
+     "extra_outside_slots",
+     "unauthorized_color_change",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "unauthorized_color_change",
+     "wrong_number_changed"
+    ],
+    "changed": 3
+   },
+   "test2_4_4_07": {
+    "first_strict": false,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_3_5_05": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "extra_outside_slots",
+     "wrong_number_changed",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 5
+   },
+   "test2_3_4_01": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "unauthorized_color_change",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 4
+   },
+   "test2_0_4_01": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_2_4_01": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "unauthorized_color_change"
+    ],
+    "changed": 2
+   },
+   "test2_3_5_01": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "unauthorized_color_change",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "unauthorized_color_change",
+     "wrong_number_changed"
+    ],
+    "changed": 5
+   },
+   "test2_4_4_03": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_5_5_01": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_2_4_07": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "unauthorized_color_change",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "unauthorized_color_change",
+     "wrong_number_changed"
+    ],
+    "changed": 3
+   },
+   "test2_4_5_05": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": true,
+    "episode": false,
+    "first_failures": [],
+    "changed": 3
+   },
+   "test2_2_5_01": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "extra_outside_slots",
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_4_4_01": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": true,
+    "episode": false,
+    "first_failures": [],
+    "changed": 2
+   },
+   "test2_0_5_02": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": true,
+    "episode": false,
+    "first_failures": [],
+    "changed": 3
+   },
+   "test2_5_4_06": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": true,
+    "episode": false,
+    "first_failures": [],
+    "changed": 2
+   },
+   "test2_5_4_05": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "unauthorized_color_change",
+     "changed_outside_eligible_slots"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_3_5_00": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "changed_outside_eligible_slots",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "extra_outside_slots",
+     "unauthorized_color_change",
+     "wrong_number_changed"
+    ],
+    "changed": 5
+   },
+   "test2_2_4_05": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [],
+    "changed": 2
+   },
+   "test2_3_4_06": {
+    "first_strict": false,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 3
+   },
+   "test2_2_5_02": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": true,
+    "episode": false,
+    "first_failures": [],
+    "changed": 3
+   },
+   "test2_3_4_04": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "unauthorized_color_change",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 4
+   },
+   "test2_5_4_00": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_2_4_00": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "unauthorized_color_change",
+     "changed_outside_eligible_slots"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "unauthorized_color_change",
+     "wrong_number_changed"
+    ],
+    "changed": 3
+   },
+   "test2_5_4_01": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 3
+   },
+   "test2_0_5_05": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "changed_outside_eligible_slots"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "unauthorized_color_change",
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_5_5_06": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 4
+   },
+   "test2_3_4_02": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 4
+   },
+   "test2_1_5_03": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "slot_0_unknown_color",
+     "slot_1_unknown_color",
+     "slot_2_unknown_color",
+     "slot_4_unknown_color",
+     "slot_5_unknown_color",
+     "extra_outside_slots",
+     "unauthorized_color_change",
+     "changed_outside_eligible_slots"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 4
+   },
+   "test2_4_4_02": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "unauthorized_color_change",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_0_4_03": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "unauthorized_color_change",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_1_5_04": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "unauthorized_color_change",
+     "changed_outside_eligible_slots"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 4
+   },
+   "test2_2_5_05": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "extra_outside_slots",
+     "unauthorized_color_change",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [],
+    "changed": 3
+   },
+   "test2_1_5_00": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 4
+   },
+   "test2_1_4_06": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_2_5_03": {
+    "first_strict": true,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": true,
+    "episode": true,
+    "first_failures": [],
+    "changed": 3
+   },
+   "test2_2_4_06": {
+    "first_strict": false,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_3_4_05": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 3
+   },
+   "test2_2_4_02": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": true,
+    "episode": false,
+    "first_failures": [],
+    "changed": 2
+   },
+   "test2_0_5_04": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_0_5_06": {
+    "first_strict": false,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_4_4_06": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_1_4_01": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "unauthorized_color_change",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [],
+    "changed": 2
+   },
+   "test2_2_5_07": {
+    "first_strict": true,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": false,
+    "episode": true,
+    "first_failures": [],
+    "changed": 3
+   },
+   "test2_4_5_07": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "unauthorized_color_change",
+     "changed_outside_eligible_slots",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [],
+    "changed": 3
+   },
+   "test2_0_4_00": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_2_5_00": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "unauthorized_color_change",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots"
+    ],
+    "first_and_both": true,
+    "episode": false,
+    "first_failures": [],
+    "changed": 3
+   },
+   "test2_2_4_03": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [],
+    "changed": 2
+   },
+   "test2_2_5_04": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "unauthorized_color_change",
+     "changed_outside_eligible_slots"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_5_4_04": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 3
+   },
+   "test2_4_4_04": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "unauthorized_color_change",
+     "wrong_number_changed",
+     "changed_outside_eligible_slots",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 3
+   },
+   "test2_1_4_00": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "unauthorized_color_change",
+     "changed_outside_eligible_slots"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [],
+    "changed": 2
+   },
+   "test2_4_4_05": {
+    "first_strict": false,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "unauthorized_color_change"
+    ],
+    "changed": 2
+   },
+   "test2_5_5_02": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": true,
+    "episode": false,
+    "first_failures": [],
+    "changed": 3
+   },
+   "test2_3_5_04": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "unauthorized_color_change",
+     "wrong_number_changed"
+    ],
+    "changed": 4
+   },
+   "test2_5_5_00": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 5
+   },
+   "test2_3_5_02": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "extra_outside_slots",
+     "wrong_number_changed",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 5
+   },
+   "test2_4_4_00": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [],
+    "changed": 2
+   },
+   "test2_0_5_00": {
+    "first_strict": false,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 2
+   },
+   "test2_5_5_07": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "unreadable_first_state"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "slot_4_unknown_color",
+     "unauthorized_color_change",
+     "wrong_number_changed"
+    ],
+    "changed": 4
+   },
+   "test2_0_5_01": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 1
+   },
+   "test2_3_5_07": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "extra_outside_slots",
+     "wrong_number_changed",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "unauthorized_color_change",
+     "wrong_number_changed"
+    ],
+    "changed": 5
+   },
+   "test2_2_4_04": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": true,
+    "episode": false,
+    "first_failures": [],
+    "changed": 2
+   },
+   "test2_5_4_03": {
+    "first_strict": false,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_0_4_07": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "unauthorized_color_change"
+    ],
+    "changed": 2
+   },
+   "test2_0_4_05": {
+    "first_strict": true,
+    "second_pass": true,
+    "second_failures": [],
+    "first_and_both": false,
+    "episode": true,
+    "first_failures": [],
+    "changed": 2
+   },
+   "test2_0_4_02": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "wrong_number_changed"
+    ],
+    "changed": 0
+   },
+   "test2_5_5_04": {
+    "first_strict": false,
+    "second_pass": false,
+    "second_failures": [
+     "changed_outside_eligible_slots",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [
+     "unauthorized_color_change",
+     "wrong_number_changed"
+    ],
+    "changed": 4
+   },
+   "test2_1_5_01": {
+    "first_strict": true,
+    "second_pass": false,
+    "second_failures": [
+     "wrong_number_changed",
+     "no_eligible_donor_in_requested_row"
+    ],
+    "first_and_both": false,
+    "episode": false,
+    "first_failures": [],
+    "changed": 3
    }
   },
   "nft_sparse_s31@024": {
