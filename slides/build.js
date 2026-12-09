@@ -230,10 +230,12 @@ if (st && rlArms.length) {
   const f = topBy("first_strict");
   const P0 = heldout.paired || {}, df = (P0[`${f}:start`] || {}).first_strict, dt = tm && (P0[`${tm}:start`] || {}).turn_mean;
   const vs = (a, k, d) => (ahead(a, k) ? ` (RL 전 ${kOf(st[k])}${d ? `, ${pp(d)}` : ""})` : " (RL 방법 중 최고)");
-  resultText = (tm ? `두 편집 평균 성공: ${armLabel(tm)} ${kOf(heldout.summary[tm].turn_mean)}${vs(tm, "turn_mean", dt)}\n` : "")
-    + `첫 편집 정확: ${armLabel(f)} ${kOf(heldout.summary[f].first_strict)}${vs(f, "first_strict", df)}\n`
+  resultText = (tm ? `두 편집 평균 성공: ${bestLabel(tm)} ${kOf(heldout.summary[tm].turn_mean)}${vs(tm, "turn_mean", dt)}\n` : "")
+    + `첫 편집 정확: ${armLabel(f, { amount: true })} ${kOf(heldout.summary[f].first_strict)}${vs(f, "first_strict", df)}\n`
     + (() => { const T = "nft_shaped_turn_s31@024", E = "nft_shaped_s31@024", d = (P0[`${T}:${E}`] || {}).second_pass;
-      return heldout.summary[T] && d ? `두 번째 편집이 병목 → 턴별 점수로 ${kOf(heldout.summary[E].second_pass)} → ${kOf(heldout.summary[T].second_pass)} (${pp(d)})` : "두 번째 편집이 병목 → 턴별 점수로 개선"; })();
+      const T2 = "nft_shaped_turn_s73@024", E2 = "nft_shaped_s73@024";
+      const s73 = heldout.summary[T2] && heldout.summary[E2] ? `, seed 73 은 ${kOf(heldout.summary[E2].second_pass)} → ${kOf(heldout.summary[T2].second_pass)}` : "";
+      return heldout.summary[T] && d ? `두 번째 편집: 턴별 점수로 seed 31 ${kOf(heldout.summary[E].second_pass)} → ${kOf(heldout.summary[T].second_pass)} (${pp(d)})${s73}` : "두 번째 편집이 병목 → 턴별 점수로 개선"; })();
 }
 [
   ["문제", C.accent2, "다음 주문을 대비해서 첫 편집을 해야 하는 2턴 이미지 편집"],
@@ -244,7 +246,7 @@ if (st && rlArms.length) {
   card(s, 0.6, y, 12.1, 1.55);
   dot(s, 0.9, y + 0.45, 0.65, col, i + 1);
   heading(s, 1.85, y + 0.5, 1.6, h, C.text1, 22);
-  para(s, 3.5, y + 0.15, 9.0, 1.25, t, i === 2 && st ? 15 : 18, C.text1, { valign: "middle" });
+  para(s, 3.5, y + 0.15, 9.0, 1.25, t, i === 2 && st ? 13 : 18, C.text1, { valign: "middle" });
 });
 
 // ================================================================== 4. problem
@@ -585,6 +587,7 @@ if (fixDone.some((a) => a.includes("_fix"))) {
     if (epUp && heldout.summary[prior(a)] && heldout.summary[a].episode.k > heldout.summary[prior(a)].episode.k) parts.push(`두 주문 모두 성공 ${kOf(heldout.summary[a].episode)} (수정 전 ${kOf(heldout.summary[prior(a)].episode)})`);
     return `${armLabel(a)}: ${parts.join(" · ")}`;
   });
+  if (!heldout.summary["nft_fix_s31@008"]) lines.push("NFT 수정판: 96개 트레이 평가가 마감 안에 끝나지 않음");
   para(s, 0.6, 5.45, 12.1, 1.4, lines.join("\n") + "\n(같은 트레이끼리 짝지은 차이, 95% 구간)", 13, C.text1);
 } else {
   waiting(s, 5.5, 1.45, 7.2, 5.2, "DPO · NFT 수정판의 96개 트레이 평가 (수정 전 모델과 같은 트레이로 비교)");
@@ -602,7 +605,7 @@ s.addText("논의와 개선 방향", { placeholder: "title" });
   const ranked = repArms.slice().sort((x, y) => score(y) - score(x));
   const gain = (x) => { const d = P[`${x}:start`]; return d && d.turn_mean && d.turn_mean.delta_pp > 0 ? ` (RL 전 대비 ${ppp(d.turn_mean)})` : ""; };
   const card1 = ranked.length
-    ? `두 편집 평균 성공: ` + ranked.map((x) => `${armLabel(x)} ${kOf(H[x].turn_mean || H[x].first_strict)}${x === ranked[0] || x === ranked[1] ? gain(x) : ""}`).join(", ") + "."
+    ? `두 편집 평균 성공: ` + ranked.map((x) => `${bestLabel(x)} ${kOf(H[x].turn_mean || H[x].first_strict)}${x === ranked[0] || x === ranked[1] ? gain(x) : ""}`).join(", ") + "."
     : "96개 트레이 평가 대기 중.";
   const tp = ["nft_shaped_turn_s31@024:nft_shaped_s31@024", "nft_shaped_turn_s73@024:nft_shaped_s73@024"].filter((x) => P[x]);
   const turnTxt = tp.length ? " 턴별 점수: " + tp.map((x) => `seed ${x.match(/_s(\d+)@/)[1]} ${k(x.split(":")[1], "second_pass")} → ${k(x.split(":")[0], "second_pass")}/96 (${pp(P[x].second_pass)})`).join(", ") + "." : " → 턴별 점수 실험 (결과 ④).";
