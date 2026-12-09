@@ -421,8 +421,8 @@ const firstWrong = ["B", "B", "R", "R", "B", "R"], secondOk = ["B", "B", "R", "B
   heading(s, x + 3.3, 2.05, 2.4, "두 번째 편집 ✓", C.text2, 13);
   tray(s, x + 3.45, 2.5, 1.7, secondOk, [3]);
   if (k === 0) {
-    pill(s, x + 0.45, 3.95, 4.7, "두 이미지 모두 같은 점수 → 0점", false);
-    para(s, x + 0.3, 4.45, 5.3, 0.5, "첫 편집이 틀리면 두 번째를 잘해도 0점 → 두 번째 편집은 배울 신호가 없다", 13);
+    pill(s, x + 0.45, 3.95, 4.7, "두 이미지 모두 같은 점수 → 거의 0점", false);
+    para(s, x + 0.3, 4.45, 5.3, 0.5, "첫 편집이 틀리면 두 번째를 잘해도 점수가 거의 오르지 않는다 → 두 번째 편집은 배울 신호가 약하다", 13);
   } else {
     pill(s, x + 0.2, 3.95, 2.4, "첫 편집 점수: 낮음", false);
     pill(s, x + 3.2, 3.95, 2.4, "두 번째 점수: 높음", true);
@@ -431,14 +431,16 @@ const firstWrong = ["B", "B", "R", "R", "B", "R"], secondOk = ["B", "B", "R", "B
 });
 const base31 = progress && progress.nft_shaped_s31 ? progress.nft_shaped_s31.slice(0, 24) : null;
 if (base31 && base31.every((h) => h.n_first_fail !== undefined && h.n_first_fail !== null)) {
-  const nEp = base31.length * 8, nFail = base31.reduce((a, h) => a + h.n_first_fail, 0), nOk = base31.reduce((a, h) => a + h.n_second_ok_after_fail, 0);
-  [[`${Math.round(100 * nFail / nEp)}%`, "학습 중 첫 편집이 틀린 시도", `NFT · 부분 점수, 1–24 round, ${nFail}/${nEp}`],
-   [`${Math.round(100 * nOk / Math.max(1, nFail))}%`, "그중 두 번째 편집은 맞게 한 시도", `${nOk}/${nFail} — 지금은 이 신호를 버린다`]].forEach(([n, l, d], i) => {
+  const nEp = base31.length * 8, nFail = base31.reduce((a, h) => a + h.n_first_fail, 0);
+  const nSec = base31.reduce((a, h) => a + Math.round(8 * (h.mean_turn2 || 0)), 0);
+  const nOkAfterOk = nSec - base31.reduce((a, h) => a + h.n_second_ok_after_fail, 0), nFirstOk = nEp - nFail;
+  [[`${Math.round(100 * nFail / nEp)}%`, "학습 중 첫 편집이 틀린 시도", `NFT · 부분 점수, 1–24 round: ${nFail}/${nEp}`],
+   [`${Math.round(100 * nSec / nEp)}%`, "두 번째 편집이 맞은 시도", `${nSec}/${nEp} · 첫 편집이 맞았을 때도 ${nOkAfterOk}/${nFirstOk} → 두 번째 턴이 병목`]].forEach(([n, l, d], i) => {
     const x = 0.6 + i * 6.2;
     card(s, x, 5.3, 5.9, 1.45);
     s.addText(n, { x: x + 0.3, y: 5.38, w: 1.9, h: 1.3, fontSize: 40, bold: true, color: i ? C.accent2 : C.text1, margin: 0, valign: "middle", isTextBox: true, objectName: nm("stat") });
-    heading(s, x + 2.3, 5.5, 3.4, l, C.text1, 16);
-    para(s, x + 2.3, 6.0, 3.4, 0.6, d, 13);
+    heading(s, x + 2.3, 5.45, 3.4, l, C.text1, 16);
+    para(s, x + 2.3, 5.95, 3.4, 0.7, d, 13);
   });
 } else {
   card(s, 0.6, 5.3, 12.1, 1.45);
